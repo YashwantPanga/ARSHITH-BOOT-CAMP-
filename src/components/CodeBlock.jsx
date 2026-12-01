@@ -40,8 +40,8 @@ export default function CodeBlock({ code, label, language, courseId, compact = f
 
   if (phone) {
     // phones: light reading card - language badge, file name, copy, Try it, line numbers
-    const short = { javascript: 'JS', python: 'PY', sql: 'SQL', html: 'HTML', css: 'CSS', text: 'SH' }[lang] || 'CODE';
-    const ext = { javascript: 'js', python: 'py', sql: 'sql', html: 'html', css: 'css', text: 'sh' }[lang] || 'txt';
+    const short = { java: 'JAVA', javascript: 'JS', python: 'PY', sql: 'SQL', html: 'HTML', css: 'CSS', text: 'SH' }[lang] || 'CODE';
+    const ext = { java: 'java', javascript: 'js', python: 'py', sql: 'sql', html: 'html', css: 'css', text: 'sh' }[lang] || 'txt';
     const name = title || (label && label !== langLabel && label !== 'diagram' ? label : `example.${ext}`);
     const edge = tone === 'bad' ? 'border-rose-300' : tone === 'good' ? 'border-[#9BD3B0]' : 'border-[#E7DFCC]';
     return (

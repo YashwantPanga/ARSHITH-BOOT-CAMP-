@@ -3,6 +3,7 @@
 
 const PY_KW = 'False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield|self|print|len|range|int|str|float|list|dict|set|tuple|bool|type|isinstance|enumerate|zip|map|filter|sorted|sum|min|max|open|input';
 const JS_KW = 'const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|class|extends|import|from|export|default|async|await|try|catch|finally|throw|typeof|instanceof|in|of|this|null|undefined|true|false|console|document|window';
+const JAVA_KW = 'abstract|assert|boolean|break|byte|case|catch|char|class|continue|default|do|double|else|enum|extends|final|finally|float|for|if|implements|import|instanceof|int|interface|long|new|package|private|protected|public|record|return|short|static|super|switch|synchronized|this|throw|throws|try|var|void|volatile|while|yield|true|false|null|String|System';
 const SQL_KW = 'SELECT|FROM|WHERE|AND|OR|NOT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DROP|ALTER|ADD|PRIMARY|KEY|FOREIGN|REFERENCES|JOIN|INNER|LEFT|RIGHT|FULL|OUTER|CROSS|ON|AS|GROUP|BY|ORDER|HAVING|LIMIT|OFFSET|DISTINCT|UNION|ALL|IN|IS|NULL|LIKE|BETWEEN|EXISTS|CASE|WHEN|THEN|ELSE|END|COUNT|SUM|AVG|MIN|MAX|INDEX|VIEW|WITH|DEFAULT|UNIQUE|CHECK|CONSTRAINT|INT|INTEGER|VARCHAR|TEXT|DATE|DECIMAL|NUMERIC|BOOLEAN|BIGINT|SERIAL|OVER|PARTITION|ROW_NUMBER|RANK|DENSE_RANK|BEGIN|COMMIT|ROLLBACK|TRANSACTION|IF|SCHEMA|RETURNING|ASC|DESC|CAST|COALESCE|TRUE|FALSE';
 
 const RULES = {
@@ -18,6 +19,14 @@ const RULES = {
     ['str', /`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/y],
     ['kw', new RegExp(`\\b(?:${JS_KW})\\b`, 'y')],
     ['num', /\b\d+(?:\.\d+)?\b/y],
+    ['fn', /\b[A-Za-z_$][\w$]*(?=\()/y],
+  ],
+  java: [
+    ['com', /\/\/[^\n]*|\/\*[\s\S]*?\*\//y],
+    ['str', /"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/y],
+    ['kw', /@[A-Za-z]\w*/y],
+    ['kw', new RegExp(`\\b(?:${JAVA_KW})\\b`, 'y')],
+    ['num', /\b\d[\d_]*(?:\.\d+)?[LlFfDd]?\b/y],
     ['fn', /\b[A-Za-z_$][\w$]*(?=\()/y],
   ],
   sql: [
@@ -50,6 +59,7 @@ export function detectLanguage(code = '', hint = '', courseId = '') {
   if (h) {
     // config and shell languages first: "json" contains "js" and "powershell" would otherwise fall through
     if (/json|yaml|yml|yara|http|docker|powershell|ps1|bash|shell|^sh$|cmd|text|plain|console/.test(h)) return 'text';
+    if (/^java$|^jshell$/.test(h)) return 'java';
     if (/py/.test(h)) return 'python';
     if (/sql|postgres|mysql/.test(h)) return 'sql';
     if (/html|jsx/.test(h)) return 'html';
@@ -63,6 +73,8 @@ export function detectLanguage(code = '', hint = '', courseId = '') {
   if (/^\s*([.#:]?[\w-]+[^{;\n]*\{[\s\S]*?:[\s\S]*?;[\s\S]*?\}|:root\s*\{|@media)/m.test(c) && !/function|=>|const |let /.test(c)) return 'css';
   if (/\b(const|let|var|function)\b|=>|console\.log|document\.|addEventListener/.test(c) && !/\bdef\s|^\s*import\s+\w+\s*$|print\(/m.test(c)) return 'javascript';
   if (/^\s*(\$|npm |pip |git |cd |mkdir )/m.test(c)) return 'text';
+  if (/\b(public\s+class|public\s+static\s+void\s+main|System\.out\.print)/.test(c)) return 'java';
+  if (courseId === 'java-programming') return 'java';
   if (courseId === 'sql-mastery') return 'sql';
   if (courseId === 'web-development') return 'javascript';
   return 'python';
@@ -114,5 +126,5 @@ export function tokenLines(code, lang) {
   return lines;
 }
 
-export const LANG_LABEL = { python: 'Python', javascript: 'JavaScript', sql: 'SQL', css: 'CSS', html: 'HTML', text: 'Shell' };
-export const isRunnable = (lang) => ['python', 'javascript', 'sql', 'css', 'html'].includes(lang);
+export const LANG_LABEL = { java: 'Java', python: 'Python', javascript: 'JavaScript', sql: 'SQL', css: 'CSS', html: 'HTML', text: 'Shell' };
+export const isRunnable = (lang) => ['python', 'java', 'javascript', 'sql', 'css', 'html'].includes(lang);

@@ -77,6 +77,32 @@ export function runPython(code, stdin, on) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Java (compiled and run on the CodeLekho server in a sandbox)        */
+/* ------------------------------------------------------------------ */
+/**
+ * Runs a Java program on the server. Resolves with
+ * { stdout, stderr, exitCode, timedOut, truncated, compileError, ms } or { error, status }.
+ */
+export async function runJavaCode(code, stdin = '') {
+  const { request } = await import('../services/api');
+  try {
+    return await request('/run/java', { method: 'POST', body: JSON.stringify({ code, stdin }) });
+  } catch (e) {
+    const offline = !e.status;
+    return { error: offline ? 'Could not reach the server. Check your internet connection and try again.' : e.message, status: e.status || 0 };
+  }
+}
+
+/** One short line describing how a Java run ended. */
+export function javaRunSummary(r) {
+  if (r.compileError) return 'Compilation failed: fix the line shown above, then run again.';
+  if (r.timedOut) return 'Stopped: the program ran longer than the time limit. Look for an infinite loop, or add input in the Input box if it uses Scanner.';
+  if (r.truncated) return 'Output was cut off because it was very long.';
+  if (r.exitCode === 0) return `Finished in ${r.ms} ms`;
+  return `Program ended with an error (exit code ${r.exitCode}).`;
+}
+
+/* ------------------------------------------------------------------ */
 /* SQL                                                                 */
 /* ------------------------------------------------------------------ */
 let sqlPromise = null;

@@ -2285,6 +2285,7 @@ export default function AdminDashboard({ admin: adminProp, profile, onLogout, on
                     <option value="Web Development">Web Development</option>
                     <option value="AI & Data Science">AI & Data Science</option>
                     <option value="Cyber Security">Cyber Security</option>
+                    <option value="Java">Java</option>
                   </select>
                 </div>
 

@@ -444,6 +444,12 @@ function LearningInner({ course, studentUser, activeModuleId, onSelectModule, on
             return (
               <div key={i} className="space-y-2.5">
                 <CodeBlock courseId={course.id} language={ex.language} code={ex.code} title={stripNum(ex.title)} runnable={ex.run !== false} />
+                {ex.output && (
+                  <div>
+                    <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-sage mb-1.5">Output</p>
+                    <pre className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-[13px] text-slate-800 whitespace-pre-wrap break-words max-h-80 overflow-y-auto thin-scroll m-0">{ex.output}</pre>
+                  </div>
+                )}
                 {ex.explanation && (
                   <div className="rounded-xl border border-brand-100 bg-brand-50/60 px-4 py-3">
                     <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-brand-600">How this code works</p>

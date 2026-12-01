@@ -3,7 +3,7 @@ import { CheckCircle2, XCircle, Lightbulb, Play, Loader2, RotateCcw, Trophy, Ale
 import { api } from '../../services/api';
 import CodeEditor from '../CodeEditor';
 import CodeBlock from '../CodeBlock';
-import { runPython, runSql, runJavaScript, resetSqlDb } from '../../utils/runners';
+import { runPython, runSql, runJavaScript, resetSqlDb, runJavaCode, javaRunSummary } from '../../utils/runners';
 import { noteCoding } from '../../utils/activity';
 
 const DIFF_TONE = {
@@ -59,6 +59,14 @@ export function ExerciseCard({ ex, index, courseId, moduleId, completed, onCompl
           });
         });
         set({ status: err ? 'error' : 'done', output: out.trimEnd(), rows: null, error: err.trim() });
+      } else if (lang === 'java') {
+        setRun(r => ({ ...r, statusText: 'Compiling and running…' }));
+        const r = await runJavaCode(code, ex.stdin || '');
+        if (r.error) set({ status: 'error', output: '', rows: null, error: r.status === 401 ? 'Please log in to run Java code.' : r.error });
+        else {
+          const ok = r.exitCode === 0 && !r.timedOut;
+          set({ status: ok ? 'done' : 'error', output: (r.stdout || '').trimEnd(), rows: null, error: ok ? '' : [r.stderr, javaRunSummary(r)].filter(Boolean).join('\n') });
+        }
       } else if (lang === 'sql') {
         await resetSqlDb();
         const { results } = await runSql(code);
@@ -160,7 +168,7 @@ export function ExerciseCard({ ex, index, courseId, moduleId, completed, onCompl
         {isCode && (
           <div className="rounded-xl overflow-hidden border border-black/20">
             <div className="flex items-center gap-2 px-3 h-10 bg-[#0a2620] border-b border-white/5">
-              <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-brand-300">{lang === 'sql' ? 'SQL · sample database' : lang === 'javascript' ? 'JavaScript' : 'Python'}</span>
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-brand-300">{lang === 'sql' ? 'SQL · sample database' : lang === 'javascript' ? 'JavaScript' : lang === 'java' ? 'Java' : 'Python'}</span>
               <span className="ml-auto flex items-center gap-1">
                 <button onClick={() => { setCode(ex.starterCode || ''); setRun({ status: 'idle', output: '', rows: null, error: '' }); }} className="h-7 px-2 rounded-md text-[11px] text-brand-200 hover:bg-white/10 flex items-center gap-1" title="Reset to starter code"><RotateCcw className="w-3.5 h-3.5" /> Reset</button>
                 {run.status === 'running' && lang === 'python'

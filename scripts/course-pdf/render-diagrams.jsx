@@ -1,16 +1,19 @@
-// Renders the Cyber Security slide diagrams (src/data/cyberDiagrams.js) to SVG files for the course PDF.
-// Usage: npx vite-node scripts/cyber-pdf/render-diagrams.jsx <out-dir>
+// Renders a course's slide diagrams to SVG files for the course PDF.
+// Usage: npx vite-node scripts/course-pdf/render-diagrams.jsx <cyber|java> <out-dir>
 import React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { SLIDE_SHAPES } from '../../src/components/diagrams/SlideDiagram.jsx';
 import { CYBER_DIAGRAMS } from '../../src/data/cyberDiagrams.js';
+import { JAVA_DIAGRAMS } from '../../src/data/javaDiagrams.js';
 
-const out = process.argv[2] || 'diagrams';
+const SETS = { cyber: CYBER_DIAGRAMS, java: JAVA_DIAGRAMS };
+const [key = 'cyber', out = 'diagrams'] = process.argv.slice(2);
+if (!SETS[key]) throw new Error(`Unknown course "${key}"`);
 fs.mkdirSync(out, { recursive: true });
 const index = {};
-for (const [id, def] of Object.entries(CYBER_DIAGRAMS)) {
+for (const [id, def] of Object.entries(SETS[key])) {
   index[id] = { title: def.title, subtitle: def.subtitle, note: def.note, slides: [] };
   def.slides.forEach((s, i) => {
     if (s.type === 'table') { index[id].slides.push({ type: 'table', title: s.title, text: s.text, head: s.head, rows: s.rows }); return; }

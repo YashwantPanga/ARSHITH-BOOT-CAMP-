@@ -1,9 +1,9 @@
 # Content validation report
 
-Generated: 2026-11-26T07:52:55.874Z
+Generated: 2026-11-28T07:06:52.908Z
 
-- Courses: 5 · Modules: 75
-- Errors: **1** · Warnings: **0**
+- Courses: 6 · Modules: 90
+- Errors: **0** · Warnings: **0**
 
 Required per module: objectives, concepts, architecture/workflow, practice, summary, references. Optional: case study, knowledge check.
 
@@ -86,10 +86,25 @@ Required per module: objectives, concepts, architecture/workflow, practice, summ
 | cyber-security/cs-mod-13 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
 | cyber-security/cs-mod-14 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
 | cyber-security/cs-mod-15 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-1 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-2 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-3 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-4 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-5 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-6 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-7 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-8 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-9 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-10 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-11 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-12 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-13 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-14 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-15 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
 
 ## Errors
 
-- cyber-security/cs-mod-7: bad reference http://www.pentest-standard.org/
+None.
 
 ## Warnings
 

@@ -8,6 +8,8 @@ import { runJobs } from './lib/referrals.js';
 import { sweep as campusSweep } from './lib/campus.js';
 import { applyTextFixes } from './lib/textFixes.js';
 import { ensureCyberCourse } from './lib/cyberCourse.js';
+import { ensureJavaCourse } from './lib/javaCourse.js';
+import { javaRunnerStatus } from './lib/javaRunner.js';
 
 const PORT = process.env.PORT || 5000;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -32,6 +34,8 @@ app.listen(PORT, async () => {
   for (const change of applyAdminSettings()) console.log(`[admin] ${change}`);
   try { const db = getDb(); if (applyTextFixes(db)) { saveDb(db); console.log('[text] course names and descriptions updated'); } } catch (err) { console.error('[text]', err.message); }
   try { const db = getDb(); const done = ensureCyberCourse(db); if (done) { saveDb(db); console.log(`[courses] Cyber Security course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
+  try { const db = getDb(); const done = ensureJavaCourse(db); if (done) { saveDb(db); console.log(`[courses] Java Programming course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
+  javaRunnerStatus().then(st => console.log(st.available ? `[java] practice runner ready (Java ${st.version}, ${st.mode === 'sandbox' ? 'sandboxed' : 'direct'})` : `[java] practice runner off: ${st.reason}`)).catch(err => console.error('[java]', err.message));
   console.log(`=================================================`);
   console.log(` CodeLekho Secure Backend API Running     `);
   console.log(` Port: http://localhost:${PORT}                   `);

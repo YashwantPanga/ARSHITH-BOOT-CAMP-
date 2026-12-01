@@ -32,6 +32,11 @@ export const COURSE_GALLERY = {
     { src: U('photo-1544197150-b99a580bb7a8'), alt: 'Network patch panel with blue and grey Ethernet cables', caption: 'Understand the networks you defend, from packets to firewalls' },
     { src: U('photo-1563986768609-322da13575f3'), alt: 'A person signing in on a laptop while holding a phone', caption: 'Identity, MFA and access control done right' },
     { src: U('photo-1510511459019-5dda7724fd87'), alt: 'Laptop with green code on its screen in a dark room', caption: 'SOC monitoring, incident response and forensics in safe labs' }
+  ],
+  'java-programming': [
+    { src: U('photo-1515879218367-8466d910aaa4'), alt: 'Colour-highlighted code on a dark editor screen', caption: 'From your first class to objects, collections and streams' },
+    { src: U('photo-1555066931-4365d14bab8c'), alt: 'Code editor open on a laptop screen', caption: 'Every example compiled and run, with its real output' },
+    { src: U('photo-1461749280684-dccba630e2f6'), alt: 'Close-up of colourful program code on a screen', caption: 'Data structures, files and threads for real projects' }
   ]
 };
 

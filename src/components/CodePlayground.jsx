@@ -3,7 +3,7 @@ import { Play, Square, RotateCcw, X, Terminal, Copy, Check, Database, Keyboard, 
 import { LANG_LABEL } from '../utils/highlight';
 import CodeEditor from './CodeEditor';
 import useIsPhone from '../utils/useIsPhone';
-import { runPython, runSql, resetSqlDb, buildWebDoc, SAMPLE_SCHEMA } from '../utils/runners';
+import { runPython, runSql, resetSqlDb, buildWebDoc, SAMPLE_SCHEMA, runJavaCode, javaRunSummary } from '../utils/runners';
 import { noteCoding } from '../utils/activity';
 
 const Ctx = createContext(null);
@@ -11,6 +11,7 @@ export const usePlayground = () => useContext(Ctx);
 
 const STARTERS = {
   python: '# Practice Python here – press Run (or Ctrl + Enter)\nname = "Arshith"\nskills = ["Python", "SQL", "Web", "AI"]\n\nfor i, s in enumerate(skills, start=1):\n    print(f"{i}. {name} is learning {s}")\n',
+  java: 'public class Main {\n    public static void main(String[] args) {\n        String name = "Arshith";\n        String[] skills = {"Java", "SQL", "Web", "AI"};\n        for (int i = 0; i < skills.length; i++) {\n            System.out.println((i + 1) + ". " + name + " is learning " + skills[i]);\n        }\n    }\n}\n',
   sql: '-- Sample tables: departments, employees, customers, products, orders, order_items\nSELECT d.dept_name, COUNT(*) AS headcount, ROUND(AVG(e.salary), 0) AS avg_salary\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nGROUP BY d.dept_name\nORDER BY avg_salary DESC;\n',
   html: '<section class="hero">\n  <h1>Hello, Arshith!</h1>\n  <p>Edit this HTML and press Run.</p>\n  <button onclick="this.textContent = \'Clicked!\'">Click me</button>\n</section>\n\n<style>\n  .hero { padding: 32px; border-radius: 16px; background: #013A2B; color: #FBF8F1; font-family: Inter, sans-serif; }\n  button { margin-top: 12px; padding: 10px 18px; border: 0; border-radius: 10px; background: #FBF8F1; color: #013A2B; font-weight: 600; }\n</style>\n',
   javascript: '// Practice JavaScript – console output appears below\nconst scores = [72, 88, 95, 64];\nconst avg = scores.reduce((a, b) => a + b, 0) / scores.length;\nconsole.log("Average:", avg.toFixed(1));\ndocument.getElementById("app").innerHTML = `<h2>Average score: ${avg.toFixed(1)}</h2>`;\n',
@@ -32,9 +33,10 @@ export function PlaygroundProvider({ children, defaultLang = 'python' }) {
   );
 }
 
-const LANGS = ['python', 'sql', 'html', 'css', 'javascript'];
+const LANGS = ['python', 'java', 'sql', 'html', 'css', 'javascript'];
 const RUN_HINT = {
   python: 'Python 3.12 (Pyodide) · runs in your browser · numpy / pandas / matplotlib load on demand',
+  java: 'Java · compiled and run on the CodeLekho server in a secure sandbox · use Input for Scanner',
   sql: 'SQLite (sql.js) in your browser · sample e-commerce & HR tables preloaded · PostgreSQL-only syntax may differ',
   html: 'Live preview in a sandboxed frame',
   css: 'Your CSS is applied to sample markup',
@@ -46,7 +48,7 @@ export function PlaygroundModal({ initial, onClose }) {
   const [lang, setLang] = useState(initial.lang);
   const [code, setCode] = useState(initial.code);
   const [stdin, setStdin] = useState('');
-  const [showStdin, setShowStdin] = useState(/input\(/.test(initial.code));
+  const [showStdin, setShowStdin] = useState(/input\(|new Scanner\(/.test(initial.code));
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState('');
   const [out, setOut] = useState([]); // [{k:'out'|'err'|'info', text}]
@@ -102,6 +104,19 @@ export function PlaygroundModal({ initial, onClose }) {
           if (!m.error) push('info', `Finished in ${m.ms} ms`);
         }
       });
+      return;
+    }
+    if (lang === 'java') {
+      setStatus('Compiling and running…');
+      try {
+        const r = await runJavaCode(code, stdin);
+        if (r.error) { push('err', r.status === 401 ? 'Please log in to run Java code.' : r.error); return; }
+        if (r.stdout) push('out', r.stdout.replace(/\n$/, ''));
+        if (r.stderr) push('err', r.stderr);
+        push('info', javaRunSummary(r));
+      } finally {
+        setRunning(false); setStatus('');
+      }
       return;
     }
     if (lang === 'sql') {
@@ -164,7 +179,7 @@ export function PlaygroundModal({ initial, onClose }) {
             <div className={`flex items-center gap-2 px-3 h-10 sm:h-11 border-b ${phone ? 'bg-cream border-brand-900/10' : 'bg-black/20 border-white/5'}`}>
               <span className={`text-[10.5px] font-semibold uppercase tracking-[0.16em] ${phone ? 'text-charcoal/55' : 'text-brand-300'}`}>{phone ? 'Code' : 'editor'} · {LANG_LABEL[lang]}</span>
               <span className="ml-auto flex items-center gap-1">
-                {lang === 'python' && <button onClick={() => setShowStdin(s => !s)} className={`flex items-center gap-1 h-7 px-2 rounded-md text-[11px] ${phone ? (showStdin ? 'bg-brand-900 text-ivory' : 'text-charcoal/70') : showStdin ? 'bg-white/15 text-white' : 'text-brand-200 hover:bg-white/10'}`}><Keyboard className="w-3.5 h-3.5" /> Input</button>}
+                {(lang === 'python' || lang === 'java') && <button onClick={() => setShowStdin(s => !s)} className={`flex items-center gap-1 h-7 px-2 rounded-md text-[11px] ${phone ? (showStdin ? 'bg-brand-900 text-ivory' : 'text-charcoal/70') : showStdin ? 'bg-white/15 text-white' : 'text-brand-200 hover:bg-white/10'}`}><Keyboard className="w-3.5 h-3.5" /> Input</button>}
                 <button onClick={copy} className={`flex items-center gap-1 h-7 px-2 rounded-md text-[11px] ${phone ? 'text-charcoal/70' : 'text-brand-200 hover:bg-white/10'}`} aria-label="Copy code">{copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                 <button onClick={() => setCode(initial.lang === lang ? initial.code : STARTERS[lang])} className={`flex items-center gap-1 h-7 px-2 rounded-md text-[11px] ${phone ? 'text-charcoal/70' : 'text-brand-200 hover:bg-white/10'}`} title="Reset code" aria-label="Reset code"><RotateCcw className="w-3.5 h-3.5" /></button>
                 {running && lang === 'python' ? (
@@ -177,9 +192,9 @@ export function PlaygroundModal({ initial, onClose }) {
               </span>
             </div>
             <CodeEditor value={code} onChange={setCode} lang={lang} onRun={run} minHeight={160} className="flex-1 min-h-0" label="Code editor" light={phone} />
-            {showStdin && lang === 'python' && (
+            {showStdin && (lang === 'python' || lang === 'java') && (
               <div className="border-t border-white/10 p-3 bg-black/20">
-                <p className="text-[10.5px] uppercase tracking-[0.16em] text-brand-300 mb-1.5">Program input (one value per line for each input())</p>
+                <p className="text-[10.5px] uppercase tracking-[0.16em] text-brand-300 mb-1.5">{lang === 'java' ? 'Program input (what Scanner reads, one value per line)' : 'Program input (one value per line for each input())'}</p>
                 <textarea value={stdin} onChange={(e) => setStdin(e.target.value)} rows={3} className="w-full rounded-lg bg-black/25 text-[#E9F1EC] font-mono text-[13px] p-2 outline-none border border-white/10 focus:border-brand-300" placeholder={'Arshith\n21'} />
               </div>
             )}
@@ -228,7 +243,7 @@ export function PlaygroundModal({ initial, onClose }) {
             </div>
             <div className="hidden sm:flex px-4 py-2 border-t border-brand-900/10 text-[11px] text-charcoal/50 justify-between">
               <span>Ctrl + Enter to run · Tab inserts 4 spaces</span>
-              <span className="hidden sm:inline">First Python run downloads the runtime (~10 MB)</span>
+              <span className="hidden sm:inline">{lang === 'java' ? 'Java runs on the server; the first run can take a few seconds' : 'First Python run downloads the runtime (~10 MB)'}</span>
             </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Terminal, Code2, Database, Brain, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Terminal, Code2, Database, Brain, ShieldCheck, Coffee, ArrowRight } from 'lucide-react';
 import { Reveal, PageTop } from '../components/ui';
 import { categoryOf } from '../data/meta';
 
@@ -8,7 +8,8 @@ const META = {
   SQL: { icon: Database, tone: 'bg-mint-400', text: 'Relational modeling, joins, window functions, indexing and transactions.' },
   'Web Development': { icon: Code2, tone: 'bg-peach-500', text: 'HTML, CSS, modern JavaScript, React, and Node/Express for REST APIs.' },
   'AI & Data Science': { icon: Brain, tone: 'bg-[#1E5141]', text: 'Data wrangling, statistics, machine learning and model evaluation.' },
-  'Cyber Security': { icon: ShieldCheck, tone: 'bg-[#2C4A3F]', text: 'Networks, ethical hacking, SOC operations, forensics, cloud security and GRC.' }
+  'Cyber Security': { icon: ShieldCheck, tone: 'bg-[#2C4A3F]', text: 'Networks, ethical hacking, SOC operations, forensics, cloud security and GRC.' },
+  Java: { icon: Coffee, tone: 'bg-[#6B4A1E]', text: 'Core Java, OOP, collections, streams, data structures, files and threads.' }
 };
 
 export default function CategoriesPage({ courses = [], onCategorySelect, onHome }) {

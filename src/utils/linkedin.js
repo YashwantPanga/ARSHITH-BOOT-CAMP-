@@ -2,7 +2,7 @@ const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 
 // "November 27, 2026" (how certificates store the date) -> { year, month }
 const issued = (value) => {
   const text = String(value || '');
-  const year = (text.match(/(20\d{2})/) || [])[1];
+  const year = (text.match(/\b(20\d{2})\b/) || [])[1];
   const name = MONTHS.findIndex(m => text.toLowerCase().includes(m));
   const d = new Date(text);
   if (year && name >= 0) return { year, month: name + 1 };

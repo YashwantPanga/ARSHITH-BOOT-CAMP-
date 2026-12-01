@@ -7,9 +7,11 @@ import ENRICHMENT from '../server/data/enrichment/index.js';
 import { fingerprint, compare } from '../scripts/content-diff.mjs';
 import { validateCatalogue } from '../scripts/validate-content.mjs';
 import { ensureCyberCourse } from '../server/lib/cyberCourse.js';
+import { ensureJavaCourse } from '../server/lib/javaCourse.js';
 
 const db = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'server', 'data', 'db.json'), 'utf8'));
-ensureCyberCourse(db); // the server adds the Cyber Security course at startup
+ensureCyberCourse(db); // the server adds the Cyber Security and Java courses at startup
+ensureJavaCourse(db);
 const allModules = db.courses.flatMap(c => c.modules.map(m => ({ course: c, module: m })));
 
 describe('diagram validation', () => {
@@ -104,7 +106,7 @@ describe('enrichment content', () => {
   });
   it('validation script reports zero errors for the whole catalogue', () => {
     const { errors, rows } = validateCatalogue();
-    expect(rows.length).toBe(75);
+    expect(rows.length).toBe(90);
     expect(errors).toEqual([]);
   });
 });

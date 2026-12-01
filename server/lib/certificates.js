@@ -8,7 +8,8 @@ const COURSE_CODES = {
   'sql-mastery': 'SQL',
   'web-development': 'WD',
   'data-science-ai': 'AIDS',
-  'cyber-security': 'CS'
+  'cyber-security': 'CS',
+  'java-programming': 'JV'
 };
 
 function courseCode(course) {

@@ -6,7 +6,8 @@ export const CATEGORIES = [
   'SQL',
   'Web Development',
   'AI & Data Science',
-  'Cyber Security'
+  'Cyber Security',
+  'Java'
 ];
 export const categoryLabel = (c) => (c === 'All Categories' ? 'All courses' : c);
 
@@ -41,7 +42,8 @@ export const TRACKS = {
   database: { label: 'SQL', short: 'SQL', mark: 'sql' },
   code: { label: 'Web Development', short: '</>', mark: 'web' },
   brain: { label: 'AI & Data Science', short: 'AI', mark: 'ai' },
-  shield: { label: 'Cyber Security', short: 'CS', mark: 'cs' }
+  shield: { label: 'Cyber Security', short: 'CS', mark: 'cs' },
+  java: { label: 'Java', short: 'Jv', mark: 'jv' }
 };
 
 /** Rough learning hours per course, shown on cards (falls back to the course.duration string). */

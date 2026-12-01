@@ -74,7 +74,9 @@ export function normalizeTutorials(list) {
         title: str(st.title),
         instruction: str(st.instruction || st.description || st.text),
         code: str(st.code),
-        explanation: str(st.explanation)
+        explanation: str(st.explanation),
+        ...(st.language ? { language: str(st.language) } : {}),
+        ...(st.run === false ? { run: false } : {})
       };
     }).filter(st => st.title || st.instruction || st.code || st.explanation)
   })).filter(t => t.steps.length);

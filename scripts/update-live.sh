@@ -34,6 +34,24 @@ has SMTP_HOST && has SMTP_USER && has SMTP_PASS && ok "Email settings present" |
 has CASHFREE_APP_ID && has CASHFREE_SECRET_KEY && ok "Cashfree keys present (online payment on, $(grep -E '^CASHFREE_ENV=' .env | cut -d= -f2 || echo sandbox))" || warn "No Cashfree keys - paid courses show 'contact us' instead of the Pay button (run: bash scripts/set-cashfree.sh)"
 if grep -qE '^COURSE_PRICE=' .env; then warn "COURSE_PRICE is set to $(grep -E '^COURSE_PRICE=' .env | cut -d= -f2) - remove that line unless you mean it"; fi
 
+chmod 600 .env 2>/dev/null || true                     # secrets readable by root only
+
+echo "==> Java practice (JDK + sandbox for running learners' code)"
+need=""
+command -v javac >/dev/null 2>&1 || need="jdk"
+command -v bwrap >/dev/null 2>&1 || need="$need bwrap"
+if [ -n "$need" ]; then
+  export DEBIAN_FRONTEND=noninteractive
+  pkgs="bubblewrap"
+  for v in 21 17; do apt-cache show "openjdk-$v-jdk-headless" >/dev/null 2>&1 && { pkgs="$pkgs openjdk-$v-jdk-headless"; break; }; done
+  if ! apt-get install -y -qq $pkgs >/tmp/arb-apt.log 2>&1; then apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq $pkgs >/tmp/arb-apt.log 2>&1; fi
+fi
+if command -v javac >/dev/null 2>&1 && command -v bwrap >/dev/null 2>&1; then
+  ok "$(java -version 2>&1 | head -1) and the bubblewrap sandbox are installed"
+else
+  warn "could not install Java or bubblewrap - Java 'Try it' will show 'not available' (see /tmp/arb-apt.log)"
+fi
+
 echo "==> Installing packages"
 if ! npm ci --no-audit --no-fund >/tmp/arb-npm.log 2>&1; then
   fail "npm ci failed - the running site was not touched. Last lines:"; tail -15 /tmp/arb-npm.log; exit 1
@@ -66,6 +84,9 @@ pm2 save >/dev/null 2>&1 || true
 if healthy; then
   ok "site is up on port $PORT"
   pm2 logs "$APP" --lines 40 --nostream 2>/dev/null | grep -E "Database:|Connected to SMTP|SMTP login failed|JWT_SECRET is not set" | tail -4 | sed 's/^/         /'
+  jr="$(curl -fsS --max-time 60 "http://127.0.0.1:$PORT/api/run/java/status" 2>/dev/null)"
+  if echo "$jr" | grep -q '"available":true'; then ok "Java practice works (code runs in the sandbox)"
+  else warn "Java practice is off: $(echo "$jr" | sed -n 's/.*"reason":"\([^"]*\)".*/\1/p') - send this line to your developer"; fi
   echo "==> Done. Open https://codelekho.com and press Ctrl+F5."
   exit 0
 fi
