@@ -7,7 +7,7 @@ import { api } from '../services/api';
 const EMPTY = {
   name: '', email: '', phone: '', dob: '', gender: '', college: '', course: '', year: '', city: '', state: '',
   linkedin: '', github: '', instagram: '', doneBefore: 'no', pastOrg: '', pastRole: '', pastFrom: '', pastTo: '', pastWork: '',
-  skills: '', referLink: '', why: '', hours: '', photo: ''
+  skills: '', why: '', hours: '', photo: ''
 };
 
 // Shrinks the chosen photo to at most 480px so it stays small when stored.
@@ -155,7 +155,6 @@ export default function GoogleAmbassadorPage({ navigate }) {
                 <Field label="Instagram">{text('instagram')}</Field>
                 <Field label="Hours per week you can give">{text('hours', { placeholder: 'e.g. 5' })}</Field>
                 <Field label="Skills" wide>{text('skills', { placeholder: 'e.g. public speaking, Python, social media' })}</Field>
-                <Field label="Refer link" error={errors.referLink} wide>{text('referLink', { type: 'url', placeholder: 'Paste the refer link here, e.g. https://codelekho.com/ref/RAVI482' })}</Field>
                 <Field label="Why do you want to be an ambassador?" req error={errors.why} wide><textarea rows={4} className="input resize-y" value={form.why} onChange={set('why')} /></Field>
               </Section>
 
