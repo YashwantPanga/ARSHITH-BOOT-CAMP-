@@ -1,5 +1,5 @@
 import express from 'express';
-import { attribute as attributeReferral, ensureProfile as ensureReferralProfile } from '../lib/referrals.js';
+import { attribute as attributeReferral } from '../lib/referrals.js';
 import { enrolledCourseIds } from '../lib/enrolledCourses.js';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
@@ -402,11 +402,10 @@ router.post('/ambassadors/apply', (req, res) => {
   if (db.ambassadorApplications.some(a => a.email === app.email && a.status !== 'rejected')) {
     return res.status(409).json({ success: false, errors: { email: 'An application with this email already exists.' }, message: 'You have already applied.' });
   }
-  // every applicant gets their own Refer & Earn code, so their refer link can be shared right away
-  const referralCode = ensureReferralProfile(db, app.email).code;
-  db.ambassadorApplications.unshift({ id: `amb-${Date.now()}`, ...app, photo, referralCode, status: 'new', createdAt: new Date().toISOString() });
+  // no refer link yet: the admin creates it on approval and sends it to the ambassador
+  db.ambassadorApplications.unshift({ id: `amb-${Date.now()}`, ...app, photo, referralCode: null, status: 'new', createdAt: new Date().toISOString() });
   saveDb(db);
-  res.status(201).json({ success: true, referralCode });
+  res.status(201).json({ success: true });
 });
 
 export default router;

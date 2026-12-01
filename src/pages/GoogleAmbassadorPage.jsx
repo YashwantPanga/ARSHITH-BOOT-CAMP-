@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Megaphone, Camera, CheckCircle2, Loader2, Copy, Check, Link2 } from 'lucide-react';
+import { Megaphone, Camera, CheckCircle2, Loader2 } from 'lucide-react';
 import { PageTop, Reveal } from '../components/ui';
 import { paths } from '../router';
 import { api } from '../services/api';
@@ -53,10 +53,6 @@ export default function GoogleAmbassadorPage({ navigate }) {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const [refCode, setRefCode] = useState('');
-  const [copied, setCopied] = useState(false);
-  const referLink = refCode ? `${window.location.origin}${paths.refLink(refCode)}` : '';
-  const copyLink = async () => { try { await navigator.clipboard.writeText(referLink); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked */ } };
   const [message, setMessage] = useState('');
   const fileRef = useRef(null);
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
@@ -71,8 +67,7 @@ export default function GoogleAmbassadorPage({ navigate }) {
     e.preventDefault();
     setBusy(true); setMessage('');
     try {
-      const r = await api.applyAmbassador(form);
-      setRefCode(r.referralCode || '');
+      await api.applyAmbassador(form);
       setDone(true); window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setErrors(err.data?.errors || {});
@@ -97,17 +92,7 @@ export default function GoogleAmbassadorPage({ navigate }) {
               <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-600" />
               <p className="mt-3 text-xl font-bold text-evergreen">Application received</p>
               <p className="mt-2 text-charcoal/70">Thank you, {form.name.split(' ')[0]}. Our team will review your details and contact you at {form.email}.</p>
-              {referLink && (
-                <div className="mt-6 text-left rounded-xl bg-brand-50 border border-brand-900/10 p-4">
-                  <p className="flex items-center gap-1.5 text-sm font-semibold text-evergreen"><Link2 className="w-4 h-4" />Your refer link</p>
-                  <div className="mt-2 flex gap-2">
-                    <input readOnly value={referLink} className="input flex-1 !text-sm" onFocus={e => e.target.select()} />
-                    <button onClick={copyLink} className="btn-primary !rounded-md px-4 inline-flex items-center gap-1.5 text-sm">{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? 'Copied' : 'Copy'}</button>
-                  </div>
-                  <p className="mt-2 text-[12px] text-charcoal/60">Share it with friends. Code: <b>{refCode}</b></p>
-                  <p className="mt-1 text-[12px] text-charcoal/70">Once your application is approved, you earn <b>15% commission</b> on every purchase made through this link, and students get <b>10% off</b>.</p>
-                </div>
-              )}
+              <p className="mt-2 text-sm text-charcoal/60">Once your application is approved, our team will send you your personal refer link.</p>
               <button onClick={() => navigate(paths.home())} className="btn-primary font-display !rounded-md mt-6 px-6 py-3">Back to home</button>
             </div>
           ) : (

@@ -98,19 +98,21 @@ export default function AdminAmbassadors({ notify }) {
               {open.github && <a href={link(open.github)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-slate-700"><Github className="w-4 h-4" />GitHub</a>}
               {open.instagram && <a href={link(open.instagram)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-pink-700"><Instagram className="w-4 h-4" />Instagram</a>}
             </div>
-            {open.referralCode && (() => {
+            {open.status === 'approved' && open.referralCode ? (() => {
               const url = `${window.location.origin}${paths.refLink(open.referralCode)}`;
               return (
                 <div className="mt-4 rounded-xl bg-emerald-50/60 border border-emerald-100 p-3">
-                  <p className="flex items-center gap-1.5 text-[12px] font-bold text-slate-500"><Link2 className="w-4 h-4" />Refer link</p>
+                  <p className="flex items-center gap-1.5 text-[12px] font-bold text-slate-500"><Link2 className="w-4 h-4" />Refer link to send to this ambassador</p>
                   <div className="mt-1.5 flex items-center gap-2">
                     <a href={url} target="_blank" rel="noreferrer" className="flex-1 min-w-0 truncate text-sm text-emerald-800 underline">{url}</a>
                     <button onClick={() => navigator.clipboard?.writeText(url).then(() => notify?.('Refer link copied')).catch(() => {})} className="h-8 px-3 rounded-lg bg-white border border-slate-200 text-[12px] font-semibold inline-flex items-center gap-1"><Copy className="w-3.5 h-3.5" />Copy</button>
                   </div>
-                  <p className="mt-1.5 text-[12px] text-slate-600">{open.status === 'approved' ? 'Ambassador rates active: earns 15% commission, students get 10% off.' : 'Normal referral rates until approved. Approve to switch to 15% commission / 10% student discount.'}</p>
+                  <p className="mt-1.5 text-[12px] text-slate-600">Earns 15% commission, students get 10% off. Copy it and send it to {open.name.split(' ')[0]} by email or WhatsApp.</p>
                 </div>
               );
-            })()}
+            })() : (
+              <p className="mt-4 rounded-xl bg-slate-50 border border-slate-100 p-3 text-[12px] text-slate-600">No refer link yet. Click <b>Approved</b> below to create this ambassador's refer link, then copy it and send it to them.</p>
+            )}
             <div className="mt-5 flex flex-wrap gap-2">
               {STATUS.map(s => <button key={s} onClick={() => setStatus(open.id, s)} className={`h-9 px-4 rounded-xl text-[13px] font-semibold capitalize ${open.status === s ? 'bg-slate-800 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>{s}</button>)}
             </div>
