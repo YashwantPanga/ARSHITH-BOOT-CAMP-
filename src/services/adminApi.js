@@ -116,6 +116,8 @@ export const api = {
   runReferralJobs: () => staffRequest('/admin/referrals/jobs/run', { method: 'POST' }),
 
   // Campus Rewards
+  getAmbassadors: () => staffRequest('/admin/ambassadors'),
+  setAmbassadorStatus: (id, status) => staffRequest(`/admin/ambassadors/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   getCampusOverview: () => staffRequest('/admin/campus/overview'),
   getCampusColleges: () => staffRequest('/admin/campus/colleges'),
   addCampusCollege: (body) => staffRequest('/admin/campus/colleges', { method: 'POST', body: JSON.stringify(body) }),

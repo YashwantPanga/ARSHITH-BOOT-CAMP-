@@ -52,6 +52,24 @@ export const DEFAULT_SETTINGS = {
 
 /* ---------------------------------------------------------------- settings */
 
+// Approved Google Ambassadors earn more: 15% commission, and the student they refer gets 10% off.
+export const AMBASSADOR_RATES = { discountPct: 10, commissionPct: 15 };
+
+/** Discount and commission for links shared by this referrer (ambassadors get their own rates). */
+export function ratesFor(db, referrerEmail) {
+  const s = settings(db);
+  const prof = db.referralProfiles?.[norm(referrerEmail)];
+  if (prof?.ambassador) return { ...AMBASSADOR_RATES, ambassador: true };
+  return { discountPct: s.discountPct, commissionPct: s.commissionPct, ambassador: false };
+}
+
+/** Turns the ambassador rates on or off for a referrer (creates their referral profile if needed). */
+export function setAmbassador(db, email, on) {
+  const prof = ensureProfile(db, email);
+  prof.ambassador = !!on;
+  return prof;
+}
+
 export function settings(db) {
   const s = db.referralSettings || {};
   return { ...DEFAULT_SETTINGS, ...s, promo: { ...DEFAULT_SETTINGS.promo, ...(s.promo || {}) } };
@@ -244,13 +262,14 @@ export function quote(db, email, item, now = Date.now()) {
   const s = settings(db);
   const originalPaise = Math.round(item.pricePaise);
   const a = activeAttribution(db, email, now);
-  if (!a || !itemEligible(db, item) || originalPaise <= 0 || s.discountPct <= 0 && s.commissionPct <= 0) {
+  const r = a ? ratesFor(db, a.referrerEmail) : s;
+  if (!a || !itemEligible(db, item) || originalPaise <= 0 || r.discountPct <= 0 && r.commissionPct <= 0) {
     return { originalPaise, discountPaise: 0, finalPaise: originalPaise, referral: null };
   }
-  const discountPaise = Math.floor((originalPaise * s.discountPct) / 100);
+  const discountPaise = Math.floor((originalPaise * r.discountPct) / 100);
   return {
     originalPaise, discountPaise, finalPaise: originalPaise - discountPaise,
-    referral: { code: a.code, referrerEmail: a.referrerEmail, discountPct: s.discountPct, commissionPct: s.commissionPct }
+    referral: { code: a.code, referrerEmail: a.referrerEmail, discountPct: r.discountPct, commissionPct: r.commissionPct }
   };
 }
 
@@ -582,7 +601,7 @@ export function learnerView(db, email, siteUrl) {
     history, transactions: tx, withdrawals,
     savedPayout: { last: saved.last || 'upi', upi: saved.upi ? { upiId: saved.upi.upiId } : null, bank: saved.bank ? { holder: saved.bank.holder, bank: saved.bank.bank, ifsc: saved.bank.ifsc } : null },
     notifications: (db.notifications?.[email] || []).slice(0, 30),
-    rules: { discountPct: s.discountPct, commissionPct: s.commissionPct, releaseDays: s.releaseDays, minWithdrawalPaise: s.minWithdrawalPaise, attributionDays: s.attributionDays, payoutSlaDays: s.payoutSlaDays, enabled: s.enabled },
+    rules: { ...ratesFor(db, email), releaseDays: s.releaseDays, minWithdrawalPaise: s.minWithdrawalPaise, attributionDays: s.attributionDays, payoutSlaDays: s.payoutSlaDays, enabled: s.enabled },
     promoOptOut: !!db.learners?.[email]?.promoOptOut,
     leaderboard: leaderboard(db)
   };

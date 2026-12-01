@@ -28,14 +28,15 @@ router.get('/referrals/code/:code', (req, res) => {
   const prof = R.profileByCode(db, req.params.code);
   const s = R.settings(db);
   if (!prof || prof.suspended || !s.enabled) return res.json({ success: true, valid: false });
-  res.json({ success: true, valid: true, code: prof.code, referrerName: R.firstName(db.learners?.[prof.email]?.name), discountPct: s.discountPct });
+  res.json({ success: true, valid: true, code: prof.code, referrerName: R.firstName(db.learners?.[prof.email]?.name), discountPct: R.ratesFor(db, prof.email).discountPct });
 });
 
 router.post('/referrals/click', (req, res) => {
   const db = getDb();
   const result = R.recordClick(db, req.body?.code, req.body?.visitorId);
   if (result.valid && result.counted) saveDb(db);
-  res.json({ success: true, ...result, discountPct: R.settings(db).discountPct });
+  const clicked = result.valid ? R.profileByCode(db, result.code) : null;
+  res.json({ success: true, ...result, discountPct: clicked ? R.ratesFor(db, clicked.email).discountPct : R.settings(db).discountPct });
 });
 
 /* ---------------------------------------------------------------- learner */
@@ -48,7 +49,7 @@ router.get('/referrals/me', (req, res) => {
   if (!had) saveDb(db); // the code was just created
   const a = R.activeAttribution(db, req.learnerEmail);
   const attribution = a ? {
-    code: a.code, expiresAt: a.expiresAt, discountPct: R.settings(db).discountPct,
+    code: a.code, expiresAt: a.expiresAt, discountPct: R.ratesFor(db, a.referrerEmail).discountPct,
     referrerName: R.firstName(db.learners?.[a.referrerEmail]?.name),
     // the discount is for purchases made while the referral is active
     used: (db.payments || []).some(p => p.email === req.learnerEmail && p.status === 'paid')
