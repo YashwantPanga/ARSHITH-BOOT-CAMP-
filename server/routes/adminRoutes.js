@@ -3,6 +3,7 @@ import { enrolledCourseIds } from '../lib/enrolledCourses.js';
 import XLSX from 'xlsx';
 import { getDb, saveDb, logActivity } from '../db.js';
 import { verifyAdminToken } from '../middleware/auth.js';
+import { setAmbassador } from '../lib/referrals.js';
 import { computeStudentDetails } from './studentRoutes.js';
 
 const router = express.Router();
@@ -323,6 +324,22 @@ router.put('/admin/profile', verifyAdminToken, (req, res) => {
   });
 
   res.json({ success: true, message: 'Admin profile updated successfully', admin: db.admin });
+});
+
+router.get('/admin/ambassadors', verifyAdminToken, (req, res) => {
+  res.json({ success: true, applications: getDb().ambassadorApplications || [] });
+});
+router.patch('/admin/ambassadors/:id', verifyAdminToken, (req, res) => {
+  const db = getDb();
+  const a = (db.ambassadorApplications || []).find(x => x.id === req.params.id);
+  if (!a) return res.status(404).json({ success: false, message: 'Application not found.' });
+  const status = String(req.body.status || '');
+  if (!['new', 'shortlisted', 'approved', 'rejected'].includes(status)) return res.status(400).json({ success: false, message: 'Unknown status.' });
+  a.status = status; a.updatedAt = new Date().toISOString();
+  // approved ambassadors earn 15% on their refer link (students get 10% off); other statuses use the normal rates
+  a.referralCode = setAmbassador(db, a.email, status === 'approved').code;
+  saveDb(db);
+  res.json({ success: true, application: a });
 });
 
 export default router;

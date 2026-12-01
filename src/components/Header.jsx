@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Search, Menu, X, LogOut, ChevronDown, ShieldCheck, Info, Mail, Grid3X3, BookOpen, Target, Gift } from 'lucide-react';
+import { Search, Menu, X, LogOut, ChevronDown, ShieldCheck, Info, Mail, Grid3X3, BookOpen, Target, Gift, Megaphone } from 'lucide-react';
 import { Logo } from './ui';
 import { TrackMark } from './TrackBadge';
 import { paths } from '../router';
@@ -11,6 +11,7 @@ const NAV = [
   { name: 'All courses', id: 'courses', to: paths.courses(), icon: BookOpen },
   { name: 'Interview Prep', id: 'interview', to: paths.interview(), icon: Target },
   { name: 'Refer & Earn', id: 'refer', to: paths.refer(), icon: Gift },
+  { name: 'Google Ambassador', id: 'google-ambassador', to: paths.googleAmbassador(), icon: Megaphone },
   { name: 'Categories', id: 'categories', to: paths.categories(), icon: Grid3X3 },
   { name: 'Verify certificate', id: 'verify', to: paths.verify(), icon: ShieldCheck },
   { name: 'About', id: 'about', to: paths.about(), icon: Info },
@@ -110,7 +111,7 @@ export default function Header({ route, navigate, studentUser, onLogout, courses
           </div>
 
           <nav className="hidden xl:flex items-center gap-6 whitespace-nowrap" aria-label="Main">
-            {NAV.filter(l => ['home', 'courses', 'interview', 'refer', 'about', 'contact'].includes(l.id)).map(l => (
+            {NAV.filter(l => ['home', 'courses', 'interview', 'refer', 'google-ambassador', 'about', 'contact'].includes(l.id)).map(l => (
               <button key={l.id} onClick={() => go(l.to)} className={`edu-nav relative py-2 transition-colors ${['about', 'contact'].includes(l.id) ? 'hidden 2xl:block ' : ''}${l.id === 'refer' ? 'inline-flex items-center gap-1.5 ' : ''}${isActive(l.id) ? 'text-sage after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:rounded after:bg-leaf' : l.id === 'refer' ? 'text-[#9A7330] hover:text-[#7A5A1E]' : 'text-evergreen hover:text-sage'}`}>
                 {l.id === 'refer' && <Gift className="w-4 h-4" />}{l.id === 'courses' ? 'Courses' : l.name}
               </button>

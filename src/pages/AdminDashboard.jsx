@@ -23,6 +23,7 @@ import AdminQuizManager from '../components/AdminQuizManager';
 import AdminQuizAnalytics from '../components/AdminQuizAnalytics';
 import AdminReferrals from '../components/staff/AdminReferrals';
 import AdminCampus from '../components/staff/AdminCampus';
+import AdminAmbassadors from '../components/staff/AdminAmbassadors';
 
 // embedded: shown inside the normal site (under its header) on the profile page. initialSection opens a
 // sidebar section directly (e.g. from the tool bar on a course page).
@@ -548,6 +549,7 @@ export default function AdminDashboard({ admin: adminProp, profile, onLogout, on
     { id: 'payments', label: 'Payments', icon: IndianRupee, badge: payments.payments.filter(p => p.status === 'paid').length },
     { id: 'referrals', label: 'Refer & Earn', icon: Gift },
     { id: 'campus', label: 'Campus Rewards', icon: GraduationCap },
+    { id: 'ambassadors', label: 'Google Ambassadors', icon: Users },
     { id: 'export', label: 'Export Reports', icon: FileSpreadsheet },
     { id: 'courses', label: 'Course Catalog', icon: BookOpen, badge: courses.length },
     { id: 'settings', label: 'Admin Settings', icon: Settings },
@@ -1496,6 +1498,7 @@ export default function AdminDashboard({ admin: adminProp, profile, onLogout, on
 
         {activeSection === 'referrals' && <AdminReferrals notify={showToast} />}
         {activeSection === 'campus' && <AdminCampus notify={showToast} />}
+        {activeSection === 'ambassadors' && <AdminAmbassadors notify={showToast} />}
 
         {activeSection === 'payments' && (() => {
           const paid = payments.payments.filter(p => p.status === 'paid');

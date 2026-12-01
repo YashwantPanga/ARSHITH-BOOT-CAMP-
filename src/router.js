@@ -17,6 +17,7 @@ export function parseLocation(loc = window.location) {
     case 'privacy': return { name: 'privacy', params: {}, query };
     case 'refunds': return { name: 'refunds', params: {}, query };
     case 'refer-and-earn': return { name: 'refer', params: {}, query };
+    case 'google-ambassador': return { name: 'google-ambassador', params: {}, query };
     case 'ref': return a ? { name: 'ref-landing', params: { code: a }, query } : { name: 'refer', params: {}, query };
     case 'course': return a ? { name: 'course-details', params: { courseId: a }, query } : { name: 'courses', params: {}, query };
     case 'learn': return a ? { name: 'learning', params: { courseId: a, moduleId: b || null }, query } : { name: 'dashboard', params: {}, query };
@@ -45,6 +46,7 @@ export const paths = {
   privacy: () => '/privacy',
   refunds: () => '/refunds',
   refer: () => '/refer-and-earn',
+  googleAmbassador: () => '/google-ambassador',
   refLink: (code) => `/ref/${encodeURIComponent(code)}`,
   course: (id) => `/course/${encodeURIComponent(id)}`,
   learn: (id, moduleId) => `/learn/${encodeURIComponent(id)}${moduleId ? `/${encodeURIComponent(moduleId)}` : ''}`,

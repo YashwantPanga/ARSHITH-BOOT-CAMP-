@@ -1,5 +1,5 @@
 import express from 'express';
-import { attribute as attributeReferral } from '../lib/referrals.js';
+import { attribute as attributeReferral, ensureProfile as ensureReferralProfile } from '../lib/referrals.js';
 import { enrolledCourseIds } from '../lib/enrolledCourses.js';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
@@ -371,6 +371,42 @@ router.post('/contact', (req, res) => {
   db.contactMessages.unshift({ id: `msg-${Date.now()}`, name, email, message, createdAt: new Date().toISOString(), status: 'new' });
   saveDb(db);
   res.status(201).json({ success: true });
+});
+
+// Google Ambassador applications – full details, past experience and a photo, stored for the admin team.
+router.post('/ambassadors/apply', (req, res) => {
+  const b = req.body || {};
+  const t = (v, n = 200) => String(v || '').trim().slice(0, n);
+  const app = {
+    name: t(b.name, 120), email: normEmail(b.email), phone: t(b.phone, 20), dob: t(b.dob, 20), gender: t(b.gender, 30),
+    college: t(b.college, 200), course: t(b.course, 120), year: t(b.year, 40), city: t(b.city, 80), state: t(b.state, 80),
+    linkedin: t(b.linkedin, 300), github: t(b.github, 300), instagram: t(b.instagram, 300),
+    doneBefore: b.doneBefore === 'yes' ? 'yes' : 'no',
+    pastOrg: t(b.pastOrg, 200), pastRole: t(b.pastRole, 120), pastFrom: t(b.pastFrom, 20), pastTo: t(b.pastTo, 20), pastWork: t(b.pastWork, 3000),
+    skills: t(b.skills, 500), referLink: t(b.referLink, 500), why: t(b.why, 3000), hours: t(b.hours, 40)
+  };
+  const photo = String(b.photo || '');
+  const errors = {};
+  if (app.name.length < 2) errors.name = 'Enter your full name.';
+  if (!EMAIL_RE.test(app.email)) errors.email = 'Enter a valid email.';
+  if (!/^[0-9+\-\s]{10,15}$/.test(app.phone)) errors.phone = 'Enter a valid phone number.';
+  if (app.college.length < 2) errors.college = 'Enter your college or company.';
+  if (app.city.length < 2) errors.city = 'Enter your city.';
+  if (app.referLink && !/^https?:\/\/\S+$/i.test(app.referLink)) errors.referLink = 'Paste a full link starting with http:// or https://';
+  if (app.why.length < 10) errors.why = 'Tell us a little more (at least 10 characters).';
+  if (app.doneBefore === 'yes' && (!app.pastOrg || !app.pastFrom || !app.pastWork)) errors.pastOrg = 'Tell us where, when and what you did before.';
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(photo) || photo.length > 1_500_000) errors.photo = 'Add a photo (JPG or PNG).';
+  if (Object.keys(errors).length) return res.status(400).json({ success: false, errors, message: 'Please fix the highlighted fields.' });
+  const db = getDb();
+  if (!db.ambassadorApplications) db.ambassadorApplications = [];
+  if (db.ambassadorApplications.some(a => a.email === app.email && a.status !== 'rejected')) {
+    return res.status(409).json({ success: false, errors: { email: 'An application with this email already exists.' }, message: 'You have already applied.' });
+  }
+  // every applicant gets their own Refer & Earn code, so their refer link can be shared right away
+  const referralCode = ensureReferralProfile(db, app.email).code;
+  db.ambassadorApplications.unshift({ id: `amb-${Date.now()}`, ...app, photo, referralCode, status: 'new', createdAt: new Date().toISOString() });
+  saveDb(db);
+  res.status(201).json({ success: true, referralCode });
 });
 
 export default router;
