@@ -549,7 +549,7 @@ export default function AdminDashboard({ admin: adminProp, profile, onLogout, on
     { id: 'payments', label: 'Payments', icon: IndianRupee, badge: payments.payments.filter(p => p.status === 'paid').length },
     { id: 'referrals', label: 'Refer & Earn', icon: Gift },
     { id: 'campus', label: 'Campus Rewards', icon: GraduationCap },
-    { id: 'ambassadors', label: 'Google Ambassadors', icon: Users },
+    { id: 'ambassadors', label: 'Student Ambassadors', icon: Users },
     { id: 'export', label: 'Export Reports', icon: FileSpreadsheet },
     { id: 'courses', label: 'Course Catalog', icon: BookOpen, badge: courses.length },
     { id: 'settings', label: 'Admin Settings', icon: Settings },

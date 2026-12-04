@@ -135,7 +135,7 @@ function WelcomeCard({ onClose, navigate, signedIn }) {
         <span className="welcome-shine" aria-hidden="true" />
         <button onClick={onClose} className="absolute right-4 top-4 z-20 w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition" style={{ background: P.cream, color: P.night }} aria-label="Close"><X className="w-4 h-4" strokeWidth={2.6} /></button>
 
-        <p className="pt-6 text-center text-[11px] font-bold tracking-[0.22em]" style={{ color: P.lime }}>LEARN · PRACTISE · GET HIRED</p>
+        <p className="pt-6 text-center text-[11px] font-bold tracking-[0.22em]" style={{ color: P.lime }}>LEARN · PRACTICE · GET HIRED</p>
         <h2 id="welcome-title" className="mt-1.5 text-center font-display text-[26px] font-extrabold leading-tight px-12">Now crack interviews here</h2>
 
         <div className="relative mt-3 mx-5 h-[190px] overflow-hidden">

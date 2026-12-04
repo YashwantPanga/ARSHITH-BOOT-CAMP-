@@ -373,7 +373,7 @@ router.post('/contact', (req, res) => {
   res.status(201).json({ success: true });
 });
 
-// Google Ambassador applications – full details, past experience and a photo, stored for the admin team.
+// Student Ambassador applications – full details, past experience and an uploaded photo or PDF, stored for the admin team.
 router.post('/ambassadors/apply', (req, res) => {
   const b = req.body || {};
   const t = (v, n = 200) => String(v || '').trim().slice(0, n);
@@ -386,6 +386,7 @@ router.post('/ambassadors/apply', (req, res) => {
     skills: t(b.skills, 500), referLink: t(b.referLink, 500), why: t(b.why, 3000), hours: t(b.hours, 40)
   };
   const photo = String(b.photo || '');
+  const photoName = t(b.photoName, 120);
   const errors = {};
   if (app.name.length < 2) errors.name = 'Enter your full name.';
   if (!EMAIL_RE.test(app.email)) errors.email = 'Enter a valid email.';
@@ -395,7 +396,8 @@ router.post('/ambassadors/apply', (req, res) => {
   if (app.referLink && !/^https?:\/\/\S+$/i.test(app.referLink)) errors.referLink = 'Paste a full link starting with http:// or https://';
   if (app.why.length < 10) errors.why = 'Tell us a little more (at least 10 characters).';
   if (app.doneBefore === 'yes' && (!app.pastOrg || !app.pastFrom || !app.pastWork)) errors.pastOrg = 'Tell us where, when and what you did before.';
-  if (!/^data:image\/(jpeg|png|webp);base64,/.test(photo) || photo.length > 1_500_000) errors.photo = 'Add a photo (JPG or PNG).';
+  // a photo (JPG/PNG, resized in the browser) or a PDF of at most 1 MB (about 1.4 million base64 characters)
+  if (!/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,/.test(photo) || photo.length > 1_450_000) errors.photo = 'Upload your photo as a JPG, PNG or PDF (PDF up to 1 MB).';
   if (Object.keys(errors).length) return res.status(400).json({ success: false, errors, message: 'Please fix the highlighted fields.' });
   const db = getDb();
   if (!db.ambassadorApplications) db.ambassadorApplications = [];
@@ -403,7 +405,7 @@ router.post('/ambassadors/apply', (req, res) => {
     return res.status(409).json({ success: false, errors: { email: 'An application with this email already exists.' }, message: 'You have already applied.' });
   }
   // no refer link yet: the admin creates it on approval and sends it to the ambassador
-  db.ambassadorApplications.unshift({ id: `amb-${Date.now()}`, ...app, photo, referralCode: null, status: 'new', createdAt: new Date().toISOString() });
+  db.ambassadorApplications.unshift({ id: `amb-${Date.now()}`, ...app, photo, photoName, referralCode: null, status: 'new', createdAt: new Date().toISOString() });
   saveDb(db);
   res.status(201).json({ success: true });
 });

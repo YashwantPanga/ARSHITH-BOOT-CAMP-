@@ -966,7 +966,7 @@ export async function generateCoursePDF(course, studentName = 'Student', { onPro
       // 8b. Common mistakes stored as a plain list (Python and SQL modules)
       if (nm.commonMistakes.length > 0) {
         section("Common Mistakes & How to Avoid Them", [185, 28, 28]);
-        writeText("Watch out for these while you practise - each one is a frequent cause of bugs.", { size: 8, color: [93, 87, 78], after: 1.4 });
+        writeText("Watch out for these while you practice: each one is a frequent cause of bugs.", { size: 8, color: [93, 87, 78], after: 1.4 });
         nm.commonMistakes.forEach((cm, i) => {
           if (typeof cm === 'string') { renderBullet(`${i + 1}. ${cm}`, 2, "!"); return; }
           writeLabel(`${i + 1}. ${cleanText(cm.mistake || cm.title || cm.error || '')}`, { size: 9, color: [185, 28, 28], keep: 12 });

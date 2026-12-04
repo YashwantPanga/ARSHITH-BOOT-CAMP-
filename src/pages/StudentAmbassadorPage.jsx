@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Megaphone, Camera, CheckCircle2, Loader2 } from 'lucide-react';
+import { Megaphone, Upload, FileText, CheckCircle2, Loader2, X } from 'lucide-react';
 import { PageTop, Reveal } from '../components/ui';
 import { paths } from '../router';
 import { api } from '../services/api';
@@ -7,22 +7,36 @@ import { api } from '../services/api';
 const EMPTY = {
   name: '', email: '', phone: '', dob: '', gender: '', college: '', course: '', year: '', city: '', state: '',
   linkedin: '', github: '', instagram: '', doneBefore: 'no', pastOrg: '', pastRole: '', pastFrom: '', pastTo: '', pastWork: '',
-  skills: '', why: '', hours: '', photo: ''
+  skills: '', why: '', hours: '', photo: '', photoName: ''
 };
 
-// Shrinks the chosen photo to at most 480px so it stays small when stored.
-function readPhoto(file) {
+const MAX_PDF = 1024 * 1024; // 1 MB
+const MAX_IMAGE = 10 * 1024 * 1024;
+
+// Reads the uploaded file: photos (JPG/PNG) are resized to at most 1200px so they stay small;
+// PDFs are kept as they are (up to 1 MB).
+function readUpload(file) {
   return new Promise((resolve, reject) => {
-    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return reject(new Error('Choose a JPG or PNG photo.'));
-    if (file.size > 8 * 1024 * 1024) return reject(new Error('The photo must be under 8 MB.'));
+    if (!file) return reject(new Error('Choose a file.'));
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (isPdf) {
+      if (file.size > MAX_PDF) return reject(new Error('The PDF must be 1 MB or smaller.'));
+      const r = new FileReader();
+      r.onload = () => resolve({ data: String(r.result).replace(/^data:[^;]*;/, 'data:application/pdf;'), name: file.name });
+      r.onerror = () => reject(new Error('That file could not be read.'));
+      r.readAsDataURL(file);
+      return;
+    }
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return reject(new Error('Upload a JPG, PNG or PDF file.'));
+    if (file.size > MAX_IMAGE) return reject(new Error('The photo must be under 10 MB.'));
     const img = new Image();
     img.onload = () => {
-      const s = Math.min(1, 480 / Math.max(img.width, img.height));
+      const sc = Math.min(1, 1200 / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
-      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(img.src);
-      resolve(c.toDataURL('image/jpeg', 0.85));
+      resolve({ data: c.toDataURL('image/jpeg', 0.85), name: file.name });
     };
     img.onerror = () => reject(new Error('That file could not be read as an image.'));
     img.src = URL.createObjectURL(file);
@@ -48,7 +62,7 @@ function Section({ title, children }) {
   );
 }
 
-export default function GoogleAmbassadorPage({ navigate }) {
+export default function StudentAmbassadorPage({ navigate }) {
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -58,10 +72,13 @@ export default function GoogleAmbassadorPage({ navigate }) {
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
   const text = (k, props = {}) => <input className="input" value={form[k]} onChange={set(k)} {...props} />;
 
-  const pickPhoto = async (e) => {
-    try { const photo = await readPhoto(e.target.files?.[0]); setForm(f => ({ ...f, photo })); setErrors(er => ({ ...er, photo: undefined })); }
+  const pickFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    try { const up = await readUpload(file); setForm(f => ({ ...f, photo: up.data, photoName: up.name })); setErrors(er => ({ ...er, photo: undefined })); }
     catch (err) { setErrors(er => ({ ...er, photo: err.message })); }
   };
+  const isPdf = form.photo.startsWith('data:application/pdf');
 
   const submit = async (e) => {
     e.preventDefault();
@@ -77,14 +94,13 @@ export default function GoogleAmbassadorPage({ navigate }) {
 
   return (
     <div>
-      <PageTop title="Google Ambassador" crumb="Google Ambassador" onHome={() => navigate(paths.home())} />
+      <PageTop title="Student Ambassador" crumb="Student Ambassador" onHome={() => navigate(paths.home())} />
       <section className="bg-ivory">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <Reveal className="text-center">
             <Megaphone className="w-10 h-10 mx-auto text-sage" />
-            <h2 className="edu-title mt-3 text-3xl sm:text-[38px] leading-tight">Become a Google Ambassador</h2>
-            <p className="mt-3 text-charcoal/70 leading-relaxed">Represent your college and help classmates start learning with CodeLekho. Fill in your full details, tell us about any similar work you have done before, and add your photo.</p>
-            <p className="mt-3 inline-flex flex-wrap justify-center gap-2 text-sm font-semibold"><span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800">You earn 15% commission</span><span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800">Students get 10% off</span></p>
+            <h2 className="edu-title mt-3 text-3xl sm:text-[38px] leading-tight">Become a Student Ambassador</h2>
+            <p className="mt-3 text-charcoal/70 leading-relaxed">Represent your college and help classmates start learning with CodeLekho. Fill in your full details, tell us about any similar work you have done before, and upload your photo.</p>
           </Reveal>
 
           {done ? (
@@ -97,19 +113,6 @@ export default function GoogleAmbassadorPage({ navigate }) {
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="mt-10 bg-white rounded-2xl border border-brand-900/10 p-6 sm:p-8 divide-y divide-brand-900/[0.06] [&>*]:pb-6">
-              <div className="flex flex-col sm:flex-row items-center gap-5">
-                <button type="button" onClick={() => fileRef.current?.click()} className="relative w-28 h-28 rounded-full overflow-hidden bg-brand-50 border-2 border-dashed border-sage/50 flex items-center justify-center shrink-0">
-                  {form.photo ? <img src={form.photo} alt="Your photo" className="w-full h-full object-cover" /> : <Camera className="w-8 h-8 text-sage" />}
-                </button>
-                <div className="text-center sm:text-left">
-                  <p className="font-semibold text-evergreen">Your photo <span className="text-rose-600">*</span></p>
-                  <p className="text-sm text-charcoal/60">A clear, recent photo of your face (JPG or PNG).</p>
-                  <button type="button" onClick={() => fileRef.current?.click()} className="mt-2 text-sm font-semibold text-forest underline">{form.photo ? 'Change photo' : 'Upload photo'}</button>
-                  {errors.photo && <p className="mt-1 text-[12px] text-rose-600">{errors.photo}</p>}
-                </div>
-                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pickPhoto} />
-              </div>
-
               <Section title="Personal details">
                 <Field label="Full name" req error={errors.name}>{text('name')}</Field>
                 <Field label="Email" req error={errors.email}>{text('email', { type: 'email' })}</Field>
@@ -120,6 +123,23 @@ export default function GoogleAmbassadorPage({ navigate }) {
                 </Field>
                 <Field label="City" req error={errors.city}>{text('city')}</Field>
                 <Field label="State">{text('state')}</Field>
+                <Field label="Upload your photo" req error={errors.photo} wide>
+                  <input ref={fileRef} type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" className="sr-only" onChange={pickFile} />
+                  {form.photo ? (
+                    <span className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+                      {isPdf ? <FileText className="w-9 h-9 text-rose-600 shrink-0" /> : <img src={form.photo} alt="" className="w-10 h-10 rounded object-cover shrink-0" />}
+                      <span className="min-w-0 flex-1 truncate text-sm text-charcoal">{form.photoName || (isPdf ? 'photo.pdf' : 'photo.jpg')}</span>
+                      <button type="button" onClick={() => fileRef.current?.click()} className="text-sm font-semibold text-forest underline">Change photo</button>
+                      <button type="button" onClick={() => setForm(f => ({ ...f, photo: '', photoName: '' }))} className="p-1 text-slate-400 hover:text-rose-600" aria-label="Remove file"><X className="w-4 h-4" /></button>
+                    </span>
+                  ) : (
+                    <button type="button" onClick={() => fileRef.current?.click()} className="group w-full flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-7 text-center transition hover:border-forest hover:bg-emerald-50/40">
+                      <span className="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-forest group-hover:border-forest"><Upload className="w-5 h-5" /></span>
+                      <span className="font-display text-[15px] font-semibold text-evergreen">Upload your photo</span>
+                      <span className="text-[13px] text-charcoal/55">JPG, PNG or PDF · PDF up to 1 MB</span>
+                    </button>
+                  )}
+                </Field>
               </Section>
 
               <Section title="College / work">
@@ -140,7 +160,7 @@ export default function GoogleAmbassadorPage({ navigate }) {
                 </Field>
                 {form.doneBefore === 'yes' && (
                   <>
-                    <Field label="Organisation / program" req error={errors.pastOrg}>{text('pastOrg', { placeholder: 'e.g. Google Developer Student Club' })}</Field>
+                    <Field label="Organisation / program" req error={errors.pastOrg}>{text('pastOrg', { placeholder: 'e.g. college coding club' })}</Field>
                     <Field label="Your role">{text('pastRole', { placeholder: 'e.g. Campus Lead' })}</Field>
                     <Field label="From" req>{text('pastFrom', { type: 'month' })}</Field>
                     <Field label="To (leave empty if ongoing)">{text('pastTo', { type: 'month' })}</Field>

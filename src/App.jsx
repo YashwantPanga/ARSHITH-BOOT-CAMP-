@@ -12,7 +12,7 @@ import PromoStory from './components/mobile/PromoStory';
 import ReferralPromo from './components/ReferralPromo';
 import ReferralWelcome from './components/ReferralWelcome';
 import ReferralPage, { RefLanding } from './pages/ReferralPage';
-import GoogleAmbassadorPage from './pages/GoogleAmbassadorPage';
+import StudentAmbassadorPage from './pages/StudentAmbassadorPage';
 import DesktopNotice from './components/DesktopNotice';
 import { WhatBringsYou } from './components/MobileWelcome';
 import EnrollCelebration from './components/EnrollCelebration';
@@ -422,7 +422,7 @@ function AppShell() {
     const course = route.params?.courseId ? courses.find(c => c.id === route.params.courseId) : null;
     const names = {
       courses: 'Courses', categories: 'Categories', about: 'About', contact: 'Contact', terms: 'Terms of Use',
-      privacy: 'Privacy Policy', refunds: 'Refund Policy', refer: 'Refer & Earn', 'google-ambassador': 'Google Ambassador', 'ref-landing': 'You’re invited',
+      privacy: 'Privacy Policy', refunds: 'Refund Policy', refer: 'Refer & Earn', 'student-ambassador': 'Student Ambassador', 'ref-landing': 'You’re invited',
       dashboard: adminUser && !studentUser ? 'Admin' : 'My dashboard', certificate: 'Certificate', interview: 'Interview Prep',
       verify: 'Verify a certificate', login: 'Log in', register: 'Sign up', 'verify-email': 'Verify your email',
       'forgot-password': 'Forgot password', 'reset-password': 'Reset password', 'not-found': 'Page not found'
@@ -626,8 +626,8 @@ function AppShell() {
     case 'refer':
       page = <ReferralPage key={studentUser?.email || 'guest'} studentUser={studentUser} navigate={navigate} toast={toast} />;
       break;
-    case 'google-ambassador':
-      page = <GoogleAmbassadorPage navigate={navigate} />;
+    case 'student-ambassador':
+      page = <StudentAmbassadorPage navigate={navigate} />;
       break;
     case 'ref-landing':
       page = <RefLanding key={`${route.params.code}:${studentUser?.email || ''}`} code={route.params.code} studentUser={studentUser} navigate={navigate} toast={toast} />;

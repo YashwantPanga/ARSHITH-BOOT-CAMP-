@@ -336,7 +336,7 @@ router.patch('/admin/ambassadors/:id', verifyAdminToken, (req, res) => {
   const status = String(req.body.status || '');
   if (!['new', 'shortlisted', 'approved', 'rejected'].includes(status)) return res.status(400).json({ success: false, message: 'Unknown status.' });
   a.status = status; a.updatedAt = new Date().toISOString();
-  // approving creates the ambassador's refer link (15% commission, students 10% off) for the admin to send;
+  // approving creates the ambassador's refer link (with the ambassador referral rates) for the admin to send;
   // any other status switches an existing link back to the normal rates
   if (status === 'approved') a.referralCode = setAmbassador(db, a.email, true).code;
   else if (db.referralProfiles?.[a.email]) setAmbassador(db, a.email, false);

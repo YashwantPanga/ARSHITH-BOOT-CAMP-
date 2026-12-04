@@ -52,7 +52,7 @@ export const DEFAULT_SETTINGS = {
 
 /* ---------------------------------------------------------------- settings */
 
-// Approved Google Ambassadors earn more: 15% commission, and the student they refer gets 10% off.
+// Approved Student Ambassadors earn more: 15% commission, and the student they refer gets 10% off.
 export const AMBASSADOR_RATES = { discountPct: 10, commissionPct: 15 };
 
 /** Discount and commission for links shared by this referrer (ambassadors get their own rates). */

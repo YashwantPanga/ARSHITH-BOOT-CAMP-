@@ -35,7 +35,7 @@ const ReferralShareCard = forwardRef(function ReferralShareCard({ code, link, fi
 
       <text x="540" y="1112" textAnchor="middle" fill="#FFFDF7" fillOpacity=".85" fontFamily={font} fontSize="34" fontWeight="600">{shortLink}</text>
       <path d="M40 1190 H1040 V1266 C1040 1290 1020 1310 996 1310 H84 C60 1310 40 1290 40 1266 Z" fill="#E5C88E" />
-      <text x="540" y="1262" textAnchor="middle" fill="#0C2D26" fontFamily={font} fontSize="34" fontWeight="800" letterSpacing="4">LEARN · PRACTISE · GET CERTIFIED</text>
+      <text x="540" y="1262" textAnchor="middle" fill="#0C2D26" fontFamily={font} fontSize="34" fontWeight="800" letterSpacing="4">LEARN · PRACTICE · GET CERTIFIED</text>
     </svg>
   );
 });

@@ -156,7 +156,7 @@ export default function MobileMenu({ open, onClose, route, navigate, studentUser
               <button onClick={() => go(paths.interview())} className="w-full px-2 h-10 text-left text-[14px] font-semibold text-forest">All study plans</button>
             </MenuSub>
             <MenuRow icon={Gift} label="Refer & Earn" isActive={active('refer')} onClick={() => go(paths.refer())} />
-            <MenuRow icon={Megaphone} label="Google Ambassador" isActive={active('google-ambassador')} onClick={() => go(paths.googleAmbassador())} />
+            <MenuRow icon={Megaphone} label="Student Ambassador" isActive={active('student-ambassador')} onClick={() => go(paths.studentAmbassador())} />
             <MenuRow icon={Grid3X3} label="Categories" isActive={active('categories')} onClick={() => go(paths.categories())} />
             <MenuRow icon={Award} label="Verify certificate" isActive={active('verify')} onClick={() => go(paths.verify())} />
 
