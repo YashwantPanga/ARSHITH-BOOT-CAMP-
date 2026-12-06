@@ -10,7 +10,7 @@ import { rupees } from '../utils/referral';
  * server) the learner pays here and it unlocks straight away - onPaid(serverState) is called once the
  * server has confirmed the payment with Cashfree. Otherwise the learner contacts the team.
  */
-export default function PaymentNotice({ course, price = 149, retake = false, product = 'course', paymentsEnabled, onPaid, onClose }) {
+export default function PaymentNotice({ course, price = 299, retake = false, product = 'course', paymentsEnabled, onPaid, onClose }) {
   const interview = product === 'interview';
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -93,7 +93,7 @@ export default function PaymentNotice({ course, price = 149, retake = false, pro
         <h2 id="pay-title" className="mt-3 sm:mt-4 pr-8 text-[19px] sm:text-[23px] font-bold text-evergreen leading-tight">{online ? <>Unlock {itemTitle}{retake ? ' again' : ''} for {priceShown}</> : <>{itemTitle} costs {priceShown}</>}</h2>
         <p className="mt-1.5 sm:mt-2 text-[13px] sm:text-[14.5px] text-charcoal/70 leading-relaxed">
           {interview
-            ? <>A one-time payment unlocks every Interview Prep set for good. It is free for students who earn 4 course certificates.</>
+            ? <>A one-time payment unlocks every Interview Prep set for good. It is free for students who complete any 3 courses and earn their certificates.</>
             : retake
             ? <>You used both final assessment attempts without passing, so this course is locked. Buy it again for ₹{price} to study it once more with two fresh attempts.</>
             : <>One-time payment for the full course and certificate.<span className="hidden sm:inline"> You get two attempts at the final assessment; if you fail both, you can buy the course again.</span></>}

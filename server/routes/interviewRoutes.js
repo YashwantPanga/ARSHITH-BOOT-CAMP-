@@ -10,13 +10,13 @@ import { findInterviewItem, findInterviewSet } from '../../shared/interview/inde
 // a certificate. Stored as db.interviewProgress[email][setId][itemId] = ISO date.
 // A learner may also commit to a daily plan per set: db.interviewPlans[email][setId] =
 // { perDay, days (0 = Sunday ... 6 = Saturday), startedAt }.
-// Interview Prep unlocks once the learner holds active (not revoked) certificates for 4 different courses,
+// Interview Prep unlocks once the learner holds active (not revoked) certificates for any 3 different courses,
 // or after a one-time payment of interviewPrice() (₹599, see paymentRoutes.js).
 // Admins can always open it, even when the same browser also holds a learner session.
 const router = express.Router();
 
-export const INTERVIEW_CERTIFICATES_REQUIRED = 4;
-export const INTERVIEW_LOCKED_MESSAGE = `Interview Prep unlocks after you earn ${INTERVIEW_CERTIFICATES_REQUIRED} CodeLekho certificates, or with a one-time payment.`;
+export const INTERVIEW_CERTIFICATES_REQUIRED = 3;
+export const INTERVIEW_LOCKED_MESSAGE = `Interview Prep unlocks when you complete any ${INTERVIEW_CERTIFICATES_REQUIRED} courses and earn their certificates, or with a one-time payment.`;
 
 /** Number of different courses the learner holds an active certificate for. */
 export function certificateCount(db, email) {
@@ -39,7 +39,7 @@ export function interviewUnlocked(db, email) {
   return interviewUnlockedByCertificates(db, email) || interviewPaid(db, email);
 }
 
-/** Open for admins and for learners with 4 certificates; a request with no learner session is an admin's. */
+/** Open for admins and for learners with 3 certificates; a request with no learner session is an admin's. */
 function openFor(req, db) {
   return !req.learnerEmail || !!readAdminSession(req) || interviewUnlocked(db, req.learnerEmail);
 }

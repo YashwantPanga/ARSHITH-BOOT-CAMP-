@@ -78,14 +78,14 @@ describe('a learner\'s whole journey', () => {
     const locked = await asStudent(request(app).post('/api/enrollment')).send({ userId: student.email, courseId: COURSE });
     expect(locked.body.code).toBe('PAYMENT_REQUIRED');
     const q = await asStudent(request(app).get(`/api/payments/quote?courseId=${COURSE}`));
-    expect(q.body).toMatchObject({ originalPaise: 14900, discountPaise: 1490, finalPaise: 13410, referral: { code, discountPct: 10 } });
+    expect(q.body).toMatchObject({ originalPaise: 29900, discountPaise: 2990, finalPaise: 26910, referral: { code, discountPct: 10 } });
   });
 
   it('4. pays through Cashfree; the course unlocks once, and the referrer earns 10% of what was paid', async () => {
     const o = await asStudent(request(app).post('/api/payments/order')).send({ courseId: COURSE, amount: 1 });
     expect(o.status).toBe(200);
     orderId = o.body.orderId;
-    expect(created[orderId].order_amount).toBe(134.1);
+    expect(created[orderId].order_amount).toBe(269.1);
     const early = await asStudent(request(app).post('/api/payments/verify')).send({ orderId });
     expect(early.body.success).not.toBe(true); // not paid yet: nothing unlocks
     paid.add(orderId);
@@ -97,7 +97,7 @@ describe('a learner\'s whole journey', () => {
     const rewards = db.referralRewards.filter(r => r.orderId === orderId);
     expect(rewards).toHaveLength(1);
     commission = rewards[0].commissionPaise;
-    expect(commission).toBe(1341);
+    expect(commission).toBe(2691);
     const st = await asStudent(request(app).get('/api/enrollment'));
     expect(JSON.stringify(st.body)).toContain(COURSE);
   });

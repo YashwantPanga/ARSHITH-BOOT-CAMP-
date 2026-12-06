@@ -59,19 +59,19 @@ afterAll(() => {
 });
 
 describe('Cashfree course payments', () => {
-  it('every course needs payment, Data Science costs ₹199, and payments show as enabled', async () => {
+  it('every course needs payment, Data Science costs ₹399, and payments show as enabled', async () => {
     const free = await request(app).post('/api/enrollment').set(as(A)).send({ courseId: 'python-programming' });
     expect(free.status).toBe(402);
     expect(await state(A)).toMatchObject({ free: false, paymentsEnabled: true });
-    expect((await order(A, 'data-science-ai')).body).toMatchObject({ amount: 199, kind: 'course' });
+    expect((await order(A, 'data-science-ai')).body).toMatchObject({ amount: 399, kind: 'course' });
   });
 
-  it('creates a ₹149 order priced by the server, and an unpaid order unlocks nothing', async () => {
+  it('creates a ₹299 order priced by the server, and an unpaid order unlocks nothing', async () => {
     const r = await order(A, 'sql-mastery');
     expect(r.status).toBe(200);
-    expect(r.body).toMatchObject({ amount: 149, currency: 'INR', mode: 'sandbox', kind: 'course' });
+    expect(r.body).toMatchObject({ amount: 299, currency: 'INR', mode: 'sandbox', kind: 'course' });
     expect(r.body.paymentSessionId).toBe(`session_${r.body.orderId}`);
-    expect(created[r.body.orderId]).toMatchObject({ order_amount: 149, order_currency: 'INR', customer_details: { customer_email: A, customer_phone: '9876543210' } });
+    expect(created[r.body.orderId]).toMatchObject({ order_amount: 299, order_currency: 'INR', customer_details: { customer_email: A, customer_phone: '9876543210' } });
     const notYet = await verify(A, r.body.orderId);
     expect(notYet.status).toBe(409);
     expect(notYet.body.code).toBe('NOT_PAID');
@@ -88,14 +88,14 @@ describe('Cashfree course payments', () => {
     expect((await verify(A, orderId)).status).toBe(200); // again: nothing changes
     const rec = db$.getDb().payments.filter(p => p.orderId === orderId);
     expect(rec).toHaveLength(1);
-    expect(rec[0]).toMatchObject({ status: 'paid', paymentId: '5551', amount: 14900, gateway: 'cashfree' });
+    expect(rec[0]).toMatchObject({ status: 'paid', paymentId: '5551', amount: 29900, gateway: 'cashfree' });
     expect(db$.getDb().learnerEnrollments[A].courses['sql-mastery']).toMatchObject({ paid: true, by: 'cashfree' });
   });
 
   it('the webhook unlocks a course when the browser never confirmed, and needs a valid signature', async () => {
     await request(app).post('/api/enrollment').set(as(B)).send({ courseId: 'python-programming' });
     const { orderId } = (await order(B, 'sql-mastery')).body;
-    const body = JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data: { order: { order_id: orderId, order_amount: 149 }, payment: { cf_payment_id: 7771, payment_status: 'SUCCESS' } } });
+    const body = JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data: { order: { order_id: orderId, order_amount: 299 }, payment: { cf_payment_id: 7771, payment_status: 'SUCCESS' } } });
     const ts = String(Date.now());
     const send = (sig) => request(app).post('/api/payments/webhook').set('Content-Type', 'application/json').set('x-webhook-timestamp', ts).set('x-webhook-signature', sig).send(body);
     expect((await send('nope')).status).toBe(400);
@@ -131,9 +131,9 @@ describe('Interview Prep payment', () => {
     expect((await prepOrder(C)).body.code).toBe('ALREADY_UNLOCKED');
   });
 
-  it('is free (no payment needed) with certificates for all 4 courses', async () => {
+  it('is free (no payment needed) with certificates for any 3 courses', async () => {
     const db = db$.getDb();
-    ['python-programming', 'sql-mastery', 'web-development', 'data-science-ai'].forEach((courseId, i) => db.certificates.push({ certificateId: `ARB-T-2026-PAYC00${i}`, userId: B, courseId, status: 'active' }));
+    ['java-programming', 'sql-mastery', 'cyber-security'].forEach((courseId, i) => db.certificates.push({ certificateId: `ARB-T-2026-PAYC00${i}`, userId: B, courseId, status: 'active' }));
     db$.saveDb(db);
     expect((await progress(B)).body.unlocked).toBe(true);
     expect((await prepOrder(B)).body.code).toBe('ALREADY_UNLOCKED');
@@ -152,9 +152,9 @@ describe('prices', () => {
     expect((await order(A, 'web-development')).body.amount).toBe(1);
     process.env.COURSE_PRICE = 'abc';
     process.env.INTERVIEW_PRICE = '';
-    expect(coursePrice('python-programming')).toBe(149);
-    expect(coursePrice('data-science-ai')).toBe(199);
-    expect(coursePrice('cyber-security')).toBe(199);
+    expect(coursePrice('python-programming')).toBe(299);
+    expect(coursePrice('data-science-ai')).toBe(399);
+    expect(coursePrice('cyber-security')).toBe(299);
     expect(interviewPrice()).toBe(599);
   });
 });

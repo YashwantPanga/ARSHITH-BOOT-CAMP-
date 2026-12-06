@@ -124,7 +124,7 @@ function useInterviewProgress(studentUser, isAdmin = false) {
   const cached = progressCache.user === email;
   const [progress, setProgress] = useState(cached ? progressCache.data || {} : {});
   const [plans, setPlans] = useState(cached ? progressCache.plans || {} : {});
-  // Interview Prep unlocks once the learner holds 4 certificates: null while checking.
+  // Interview Prep unlocks once the learner holds 3 certificates: null while checking.
   const [unlocked, setUnlocked] = useState(cached ? progressCache.unlocked ?? null : null);
   const [certificates, setCertificates] = useState(cached ? progressCache.certificates || null : null);
   const [purchase, setPurchase] = useState(cached ? progressCache.purchase || null : null); // { price, paid, paymentsEnabled }
@@ -194,7 +194,7 @@ export default function InterviewPrepPage({ setId, itemId, tab, studentUser, isA
 function LockedPrep({ signedIn, certificates, purchase, onPaid, navigate }) {
   const [paying, setPaying] = useState(false);
   const price = purchase?.price || 599;
-  const required = certificates?.required || 4;
+  const required = certificates?.required || 3;
   const earned = Math.min(certificates?.earned || 0, required);
   const total = INTERVIEW_SETS.reduce((n, s) => n + s.items.length, 0);
   return (

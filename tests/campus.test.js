@@ -92,11 +92,11 @@ describe('Campus Rewards: college vouchers', () => {
 
   it('the server works out the discount from the code', async () => {
     const q = await request(app).get(`/api/payments/quote?courseId=data-science-ai&voucher=${abcVoucher.voucherCode}`).set(as(S1));
-    expect(q.body).toMatchObject({ originalPaise: 19900, discountPaise: 4975, finalPaise: 14925, voucher: { code: abcVoucher.voucherCode, discountPct: 25, college: 'ABC Engineering College' } });
+    expect(q.body).toMatchObject({ originalPaise: 39900, discountPaise: 9975, finalPaise: 29925, voucher: { code: abcVoucher.voucherCode, discountPct: 25, college: 'ABC Engineering College' } });
     const lower = await request(app).get(`/api/payments/quote?courseId=python-programming&voucher=${abcVoucher.voucherCode.toLowerCase()}`).set(as(S1));
-    expect(lower.body.finalPaise).toBe(11175);
+    expect(lower.body.finalPaise).toBe(22425);
     const x = await request(app).get(`/api/payments/quote?courseId=python-programming&voucher=${xyzVoucher.voucherCode}`).set(as(S1));
-    expect(x.body.discountPaise).toBe(7450); // XYZ is 50%
+    expect(x.body.discountPaise).toBe(14950); // XYZ is 50%
   });
 
   it('wrong codes are refused and repeated guessing is blocked', async () => {
@@ -139,7 +139,7 @@ describe('Campus Rewards: college vouchers', () => {
   it('a failed payment gives the use back', async () => {
     const o = await order(S1, { courseId: 'python-programming', voucherCode: abcVoucher.voucherCode, amount: 1 });
     expect(o.status).toBe(200);
-    expect(created[o.body.orderId].order_amount).toBe(111.75);
+    expect(created[o.body.orderId].order_amount).toBe(224.25);
     // the same learner cannot start a second payment with it while this one is open
     const twice = await order(S1, { courseId: 'sql-mastery', voucherCode: abcVoucher.voucherCode });
     expect(twice.body.code).toBe('IN_USE');
@@ -155,7 +155,7 @@ describe('Campus Rewards: college vouchers', () => {
     await verify(S1, o.body.orderId); // replay
     const db = db$.getDb();
     expect(db.voucherRedemptions.filter(r => r.orderId === o.body.orderId)).toHaveLength(1);
-    expect(db.payments.find(p => p.orderId === o.body.orderId)).toMatchObject({ status: 'paid', amount: 11175, originalAmount: 14900, discountAmount: 3725 });
+    expect(db.payments.find(p => p.orderId === o.body.orderId)).toMatchObject({ status: 'paid', amount: 22425, originalAmount: 29900, discountAmount: 7475 });
     expect(db.referralRewards?.some(r => r.orderId === o.body.orderId)).toBeFalsy(); // no referral commission on top
     const again = await order(S1, { courseId: 'sql-mastery', voucherCode: abcVoucher.voucherCode });
     expect(again.body.code).toBe('REDEEMED');
@@ -168,12 +168,12 @@ describe('Campus Rewards: college vouchers', () => {
     const now = Date.now();
     const camp = C.addCampaign(db, { collegeId: abc.id, name: 'Only one', discountPct: 40, maxRedemptions: 1, ...live() }, 'test', now).campaign;
     const item = { kind: 'course', courseId: 'sql-mastery' };
-    const first = C.check(db, S2, camp.voucherCode, item, 14900, now);
+    const first = C.check(db, S2, camp.voucherCode, item, 29900, now);
     expect(first.ok).toBe(true);
     C.reserve(db, first.campaign, S2, 'order_a', now);
-    expect(C.check(db, N, camp.voucherCode, item, 14900, now)).toMatchObject({ ok: false, code: 'CAMPAIGN_FULL' });
+    expect(C.check(db, N, camp.voucherCode, item, 29900, now)).toMatchObject({ ok: false, code: 'CAMPAIGN_FULL' });
     // the held use comes back if that payment never finishes
-    expect(C.check(db, N, camp.voucherCode, item, 14900, now + C.RESERVE_MS + 1000).ok).toBe(true);
+    expect(C.check(db, N, camp.voucherCode, item, 29900, now + C.RESERVE_MS + 1000).ok).toBe(true);
   });
 
   it('a new code replaces the old one at once', async () => {
@@ -189,19 +189,19 @@ describe('Campus Rewards: college vouchers', () => {
       expect((await request(app).get(u).set(as(S1))).status).toBe(404);
     }
     const a = (await request(app).get('/api/admin/campus/analytics').set(admin)).body.analytics;
-    expect(a).toMatchObject({ colleges: 2, redeemed: 1, discountPaise: 3725 });
+    expect(a).toMatchObject({ colleges: 2, redeemed: 1, discountPaise: 7475 });
     expect(a.byCollege.find(c => c.code === 'ABC001')).toMatchObject({ redeemed: 1, students: 1 });
     const camps = (await request(app).get('/api/admin/campus/campaigns').set(admin)).body.campaigns;
     expect(camps.find(c => c.id === abcVoucher.id)).toMatchObject({ redeemed: 1, students: 1, state: 'live' });
-    expect((await request(app).get('/api/admin/campus/redemptions').set(admin)).body.redemptions[0]).toMatchObject({ email: S1, discountPaise: 3725 });
+    expect((await request(app).get('/api/admin/campus/redemptions').set(admin)).body.redemptions[0]).toMatchObject({ email: S1, discountPaise: 7475 });
     expect((await request(app).get('/api/admin/campus/audit').set(admin)).body.audit.length).toBeGreaterThan(4);
   });
 
   it('normal checkout without a voucher is unchanged', async () => {
     const q = await request(app).get('/api/payments/quote?courseId=web-development').set(as(N));
-    expect(q.body).toMatchObject({ originalPaise: 14900, discountPaise: 0, finalPaise: 14900 });
+    expect(q.body).toMatchObject({ originalPaise: 29900, discountPaise: 0, finalPaise: 29900 });
     const o = await order(N, { courseId: 'web-development' });
-    expect(created[o.body.orderId].order_amount).toBe(149);
+    expect(created[o.body.orderId].order_amount).toBe(299);
     paid.add(o.body.orderId);
     expect((await verify(N, o.body.orderId)).status).toBe(200);
   });

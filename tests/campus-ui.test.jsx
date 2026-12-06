@@ -47,7 +47,7 @@ describe('Campus Rewards UI', () => {
   });
 
   it('a learner enters the college voucher at checkout and it is sent with the order', async () => {
-    render(<PaymentNotice course={{ id: 'python-programming', title: 'Python Programming' }} price={149} onClose={() => {}} />);
+    render(<PaymentNotice course={{ id: 'python-programming', title: 'Python Programming' }} price={299} onClose={() => {}} />);
     fireEvent.click(await screen.findByText('Have a referral code or college voucher?'));
     fireEvent.change(screen.getByLabelText('Referral code or college voucher'), { target: { value: 'abc-k8p92x' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));

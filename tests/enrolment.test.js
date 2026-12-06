@@ -5,7 +5,7 @@ import path from 'node:path';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
 
-// Paid mode (PAID_COURSES=on). Several courses per learner. Every course is paid: Data Science is ₹199, the others ₹149
+// Paid mode (PAID_COURSES=on). Several courses per learner. Every course is paid: Data Science is ₹399, the others ₹299
 // (an admin can also unlock one). Failing the final twice closes the course; buying it again gives two fresh attempts.
 const tmp = path.join(os.tmpdir(), `arb-enrol-db-${process.pid}-${Date.now()}.json`);
 const A = 'pass@example.test';
@@ -39,15 +39,15 @@ beforeAll(async () => {
 afterAll(() => { delete process.env.PAID_COURSES; delete process.env.ADMIN_EMAIL; delete process.env.ADMIN_PASSWORD; try { fs.unlinkSync(tmp); } catch { /* ignore */ } });
 
 describe('enrolment rules', () => {
-  it('no course is free: Data Science costs ₹199 and the others ₹149', async () => {
+  it('no course is free: Data Science costs ₹399 and the others ₹299', async () => {
     for (const id of ['python-programming', 'sql-mastery', 'web-development']) {
       const r = await enrol(A, id);
       expect(r.status).toBe(402);
-      expect(r.body).toMatchObject({ code: 'PAYMENT_REQUIRED', price: 149 });
+      expect(r.body).toMatchObject({ code: 'PAYMENT_REQUIRED', price: 299 });
     }
     const ds = await enrol(A, 'data-science-ai');
     expect(ds.status).toBe(402);
-    expect(ds.body.price).toBe(199);
+    expect(ds.body.price).toBe(399);
     expect((await state(A)).courseIds).toEqual([]);
   });
 
@@ -55,8 +55,8 @@ describe('enrolment rules', () => {
     const { body } = await request(app).get('/api/courses');
     const list = body.courses || body;
     const byId = Object.fromEntries(list.map(c => [c.id, c]));
-    expect(byId['data-science-ai']).toMatchObject({ price: 199, isFree: false, bestSeller: true });
-    expect(byId['python-programming']).toMatchObject({ price: 149, isFree: false, bestSeller: false });
+    expect(byId['data-science-ai']).toMatchObject({ price: 399, isFree: false, bestSeller: true });
+    expect(byId['python-programming']).toMatchObject({ price: 299, isFree: false, bestSeller: false });
   });
 
   it('the admin unlocks paid courses (both stay open)', async () => {
@@ -79,7 +79,7 @@ describe('enrolment rules', () => {
     expect((await enrol(A, 'python-programming')).status).toBe(409); // already passed
     const r = await enrol(A, 'web-development');
     expect(r.status).toBe(402);
-    expect(r.body.price).toBe(149);
+    expect(r.body.price).toBe(299);
   });
 
   it('after failing twice, the course must be bought again; unlocking it again resets attempts', async () => {

@@ -1,6 +1,6 @@
 // Course enrolment rules.
 //  - A learner can hold several courses at once.
-//  - Every course is paid: coursePrice(courseId) (₹149; AI & Data Science and Cyber Security ₹199), unlocked by a Cashfree payment
+//  - Every course is paid: coursePrice(courseId) (₹299; AI & Data Science ₹399), unlocked by a Cashfree payment
 //    (routes/paymentRoutes.js) or the admin.
 //  - PAID_COURSES=off in .env makes every course free.
 //  - Failing a course's final twice closes it. Buying it again (or restarting, when courses are free) gives
@@ -9,8 +9,8 @@ import { finalAttemptsTotal, MAX_FINAL_ATTEMPTS, getPassedFinalAttempt } from '.
 import { enrolmentRecord, enrolledCourseIds } from './enrolledCourses.js';
 import { cashfreeConfigured } from './cashfree.js';
 
-export const DEFAULT_COURSE_PRICE = 149;
-export const COURSE_PRICES = { 'data-science-ai': 199, 'cyber-security': 199 };
+export const DEFAULT_COURSE_PRICE = 299;
+export const COURSE_PRICES = { 'data-science-ai': 399 };
 /** The course highlighted as the best seller on the site. */
 export const BEST_SELLER_COURSE = 'data-science-ai';
 /** The newest course: shown with its own "New" tag. */

@@ -139,7 +139,7 @@ describe('interview progress API', () => {
   };
   const allFour = () => setCertificates(COURSES.map(c => [c, 'active']));
 
-  it('stays locked until the learner holds 4 active certificates for different courses', async () => {
+  it('stays locked until the learner holds any 3 active certificates for different courses', async () => {
     const progress = () => request(app).get('/api/interview/progress').set('X-Learner-Token', tok);
     const mark = () => request(app).post('/api/interview/solved').set('X-Learner-Token', tok).send({ setId: 'sql-50', itemId: 'sql-01' });
     const plan = () => request(app).post('/api/interview/plan').set('X-Learner-Token', tok).send({ setId: 'sql-50', perDay: 2, days: [1] });
@@ -147,26 +147,26 @@ describe('interview progress API', () => {
     await setCertificates([]);
     let p = (await progress()).body;
     expect(p.unlocked).toBe(false);
-    expect(p.certificates).toEqual({ earned: 0, required: 4 });
+    expect(p.certificates).toEqual({ earned: 0, required: 3 });
     expect((await mark()).body.code).toBe('INTERVIEW_LOCKED');
     expect((await plan()).status).toBe(403);
 
-    await setCertificates(COURSES.slice(0, 3).map(c => [c, 'active']));
+    await setCertificates(COURSES.slice(0, 2).map(c => [c, 'active']));
     p = (await progress()).body;
     expect(p.unlocked).toBe(false);
-    expect(p.certificates.earned).toBe(3);
+    expect(p.certificates.earned).toBe(2);
     expect((await mark()).status).toBe(403);
 
-    await setCertificates(COURSES.map((c, i) => [c, i === 3 ? 'revoked' : 'active']));
+    await setCertificates(COURSES.slice(0, 3).map((c, i) => [c, i === 2 ? 'revoked' : 'active']));
     expect((await progress()).body.unlocked).toBe(false);
 
     await setCertificates(COURSES.map(() => ['python-programming', 'active'])); // 4 copies of one course
     expect((await progress()).body.certificates.earned).toBe(1);
 
-    await allFour();
+    await setCertificates(COURSES.slice(1).map(c => [c, 'active'])); // any 3 courses
     p = (await progress()).body;
     expect(p.unlocked).toBe(true);
-    expect(p.certificates.earned).toBe(4);
+    expect(p.certificates.earned).toBe(3);
   });
 
   it('is always open to an admin, even alongside a locked learner session', async () => {

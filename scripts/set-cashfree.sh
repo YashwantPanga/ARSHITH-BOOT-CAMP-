@@ -55,5 +55,5 @@ chmod 600 .env
 
 echo "==> Restarting the site"
 bash scripts/db-status.sh | tail -2
-echo "==> Online payment is ON. Courses cost ₹99 (Data Science ₹199); Interview Prep costs ₹599."
+echo "==> Online payment is ON. Courses cost ₹299 (AI & Data Science ₹399); Interview Prep costs ₹599."
 echo "   Optional: Cashfree Dashboard > Developers > Webhooks > add https://<your site>/api/payments/webhook"

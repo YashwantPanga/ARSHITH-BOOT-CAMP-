@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Code2, Laptop, X } from 'lucide-react';
 import { paths } from '../../router';
-import { CodingSticker, InterviewSticker } from './Stickers';
 
 const SHEET_KEY = 'arb_welcome_card_v4';
 // shown once per visit (browser tab session), the first time a phone opens the site
@@ -19,55 +18,55 @@ const P = PALETTE;
 /* ------------------------------------------------------------------ */
 
 const SCENES = 4;
-const SCENE_MS = 2400;
+const SCENE_MS = 3200;
+// every scene is laid out to fit inside this height, so nothing is cut off
+const STAGE = 'h-[236px]';
 
 /** Scene 1: two things that go together, in a zig-zag with a "+" between them. */
 function ScenePair() {
   return (
-    <div className="ws-scene relative h-full flex flex-col justify-center gap-1 px-1">
-      <div className="ws-from-left flex items-center gap-4">
-        <span className="relative w-[118px] h-[86px] shrink-0 rounded-2xl overflow-hidden border border-white/15 shadow-[0_14px_26px_-12px_rgba(0,0,0,.8)]">
-          <img src="/course-cards/python-programming.webp" alt="" className="w-full h-full object-cover" />
-        </span>
-        <span className="text-left">
-          <span className="block font-display text-[19px] font-bold leading-tight">Courses from ₹149</span>
-          <span className="block text-[13px] text-white/65">Learn <span style={{ color: P.lime }}>here</span></span>
+    <div className="ws-scene h-full flex flex-col justify-center gap-2.5">
+      <div className="ws-from-left flex items-center gap-3.5">
+        <img src="/course-cards/python-programming.webp" alt="" className="w-[124px] aspect-[16/10] shrink-0 rounded-xl object-cover border border-white/15" />
+        <span className="min-w-0 text-left">
+          <span className="block font-display text-[18px] font-bold leading-tight">Courses from ₹299</span>
+          <span className="block mt-0.5 text-[13px] text-white/70">Learn step by step</span>
         </span>
       </div>
-      <span className="ws-plus self-center w-8 h-8 rounded-full flex items-center justify-center text-[20px] font-bold z-10 shadow-[0_6px_16px_-6px_rgba(0,0,0,.6)]" style={{ background: P.lime, color: P.night }}>+</span>
-      <div className="ws-from-right flex items-center justify-end gap-4">
-        <span className="text-right">
-          <span className="block font-display text-[19px] font-bold leading-tight">Interview Prep</span>
-          <span className="block text-[13px] text-white/65">Practice <span style={{ color: P.lime }}>here</span></span>
+      <span className="ws-fade self-center w-7 h-7 rounded-full flex items-center justify-center text-[18px] font-bold leading-none" style={{ background: P.lime, color: P.night }}>+</span>
+      <div className="ws-from-right flex items-center justify-end gap-3.5">
+        <span className="min-w-0 text-right">
+          <span className="block font-display text-[18px] font-bold leading-tight">Interview Prep</span>
+          <span className="block mt-0.5 text-[13px] text-white/70">Free with any 3 courses</span>
         </span>
-        <span className="w-[118px] h-[86px] shrink-0 rounded-2xl flex flex-col items-center justify-center gap-1 border border-white/15 shadow-[0_14px_26px_-12px_rgba(0,0,0,.8)]" style={{ background: `linear-gradient(160deg, ${P.lime}, ${P.green} 70%)` }}>
-          <Code2 className="w-7 h-7" style={{ color: P.night }} strokeWidth={2.4} />
-          <span className="text-[10.5px] font-extrabold tracking-[0.14em]" style={{ color: P.night }}>350+ PROBLEMS</span>
+        <span className="w-[124px] aspect-[16/10] shrink-0 rounded-xl flex flex-col items-center justify-center gap-1" style={{ background: P.mint, color: P.forest }}>
+          <Code2 className="w-6 h-6" strokeWidth={2.2} />
+          <span className="text-[11.5px] font-bold">400+ questions</span>
         </span>
       </div>
     </div>
   );
 }
 
-/** Scene 2: a phone rises with the learner's plan. */
+/** Scene 2: the learner's plan on a phone screen (the whole phone is visible). */
 function ScenePhone() {
   const rows = [
-    { t: 'Python Programming', s: 'Course · 15 modules', c: P.green },
+    { t: 'Python course', s: '15 modules', c: P.green },
     { t: 'SQL Interview 50', s: 'Interview Prep', c: P.forest },
-    { t: 'Certificate', s: 'QR-verified', c: P.lime }
+    { t: 'Certificate', s: 'QR-verified', c: '#C08A2B' }
   ];
   return (
-    <div className="ws-scene relative h-full flex items-end justify-center">
-      <div className="ws-rise w-[200px] h-[196px] rounded-t-[26px] border-[5px] border-b-0 p-2.5 pt-3" style={{ background: P.cream, borderColor: '#111' }}>
-        <p className="flex items-center gap-1 text-[10px] font-bold" style={{ color: P.forest }}>‹ My learning</p>
+    <div className="ws-scene h-full flex items-center justify-center">
+      <div className="ws-rise w-[216px] rounded-[22px] border-[5px] border-[#111] px-2.5 pt-2.5 pb-3" style={{ background: P.cream }}>
+        <p className="text-[11.5px] font-bold" style={{ color: P.forest }}>My learning</p>
         {rows.map((r, i) => (
-          <div key={r.t} className="ws-row mt-2 flex items-center gap-2 rounded-xl bg-white p-2 shadow-[0_2px_6px_rgba(0,0,0,.08)]" style={{ animationDelay: `${250 + i * 140}ms` }}>
+          <div key={r.t} className="ws-row mt-2 flex items-center gap-2 rounded-xl bg-white border border-black/5 px-2 py-1.5" style={{ animationDelay: `${150 + i * 120}ms` }}>
             <span className="w-6 h-6 rounded-lg shrink-0" style={{ background: r.c }} />
             <span className="flex-1 min-w-0">
-              <span className="block text-[10.5px] font-bold text-[#1d2b26] truncate">{r.t}</span>
-              <span className="block text-[9px] text-[#1d2b26]/50">{r.s}</span>
+              <span className="block text-[11.5px] font-bold leading-tight text-[#1d2b26] truncate">{r.t}</span>
+              <span className="block text-[10px] leading-tight text-[#1d2b26]/60">{r.s}</span>
             </span>
-            <span className="w-4 h-4 rounded-full flex items-center justify-center" style={{ background: P.green }}><Check className="w-2.5 h-2.5 text-white" strokeWidth={3.5} /></span>
+            <span className="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style={{ background: P.green }}><Check className="w-2.5 h-2.5 text-white" strokeWidth={3.5} /></span>
           </div>
         ))}
       </div>
@@ -75,35 +74,32 @@ function ScenePhone() {
   );
 }
 
-/** Scene 3: two animated stickers - coding every day, then cracking the interview. */
-function SceneStickers() {
+/** Scene 3: at work in the first job, with a "Hired" badge. */
+const OFFICE_ART = '/illustrations/office-worker.svg';
+function SceneHired() {
   return (
-    <div className="ws-scene h-full grid grid-cols-2 gap-3 items-center">
-      {[
-        { el: <CodingSticker className="w-full h-auto" />, title: 'Code every day', sub: 'Real problems, real editor', cls: 'ws-from-left' },
-        { el: <InterviewSticker className="w-full h-auto" />, title: 'Crack the interview', sub: 'Walk in prepared', cls: 'ws-from-right' }
-      ].map(({ el, title, sub, cls }) => (
-        <div key={title} className={`${cls} text-center`}>
-          <div className="rounded-[18px] overflow-hidden shadow-[0_16px_30px_-14px_rgba(0,0,0,.8)] ring-1 ring-white/15">{el}</div>
-          <p className="mt-2.5 font-display text-[15px] font-bold leading-tight">{title}</p>
-          <p className="text-[11.5px] text-white/60">{sub}</p>
-        </div>
-      ))}
+    <div className="ws-scene h-full flex flex-col justify-center text-center">
+      <div className="ws-rise relative rounded-2xl bg-white px-2 pt-3 pb-2">
+        <img src={OFFICE_ART} alt="A person working at an office desk" width="1370" height="735" className="block w-full h-auto" />
+        <span className="ws-badge absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 h-7 pl-1.5 pr-3 rounded-full text-[13px] font-bold text-white" style={{ background: P.green }}>
+          <span className="w-4 h-4 rounded-full bg-white flex items-center justify-center"><Check className="w-3 h-3" style={{ color: P.green }} strokeWidth={3.5} /></span>
+          Hired
+        </span>
+      </div>
+      <p className="mt-2.5 font-display text-[17px] font-bold leading-tight">From practice to your first job</p>
     </div>
   );
 }
 
-/** Scene 4: the big tick. */
+/** Scene 4: the certificate at the end. */
 function SceneDone() {
   return (
-    <div className="ws-scene h-full flex flex-col items-center justify-center">
-      <span className="relative w-[150px] h-[150px] rounded-full flex items-center justify-center" style={{ background: `${P.lime}1f` }}>
-        <span className="ws-ring absolute inset-0 rounded-full border-2" style={{ borderColor: `${P.lime}80` }} />
-        <span className="ws-orbit absolute inset-[-6px] rounded-full" aria-hidden="true"><i className="absolute left-1/2 -top-1 w-2.5 h-2.5 -ml-1 rounded-full" style={{ background: P.lime }} /></span>
-        <span className="ws-pop w-[104px] h-[104px] rounded-full flex items-center justify-center shadow-[0_0_44px_rgba(227,239,38,.45)]" style={{ background: `radial-gradient(circle at 35% 30%, ${P.mint}, ${P.lime} 70%)` }}>
-          <Check className="ws-check w-14 h-14" style={{ color: P.night }} strokeWidth={3.4} />
-        </span>
+    <div className="ws-scene h-full flex flex-col items-center justify-center text-center">
+      <span className="ws-fade w-[88px] h-[88px] rounded-full flex items-center justify-center" style={{ background: P.lime }}>
+        <Check className="ws-check w-11 h-11" style={{ color: P.night }} strokeWidth={3.2} />
       </span>
+      <p className="mt-4 font-display text-[18px] font-bold leading-tight">Earn your certificate</p>
+      <p className="mt-1 text-[13px] text-white/70">Anyone can verify it with the QR code</p>
     </div>
   );
 }
@@ -111,12 +107,13 @@ function SceneDone() {
 function Stage({ scene }) {
   if (scene === 0) return <ScenePair />;
   if (scene === 1) return <ScenePhone />;
-  if (scene === 2) return <SceneStickers />;
+  if (scene === 2) return <SceneHired />;
   return <SceneDone />;
 }
 
 function WelcomeCard({ onClose, navigate, signedIn }) {
   const [scene, setScene] = useState(0);
+  useEffect(() => { new Image().src = OFFICE_ART; }, []); // ready before its scene comes up
   useEffect(() => {
     const t = setInterval(() => setScene(s => (s + 1) % SCENES), SCENE_MS);
     const prev = document.body.style.overflow;
@@ -128,17 +125,16 @@ function WelcomeCard({ onClose, navigate, signedIn }) {
   const go = (to) => { onClose(); navigate(to); };
 
   return (
-    <div className="fixed inset-0 z-[125] flex items-center justify-center p-5" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div className="fixed inset-0 z-[125] flex items-center justify-center px-4 py-3" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] animate-fade-in" onClick={onClose} />
-      <div className="welcome-sheet relative w-full max-w-[340px] max-h-[82dvh] overflow-y-auto no-scrollbar rounded-[26px] text-white pb-4"
-        style={{ background: `radial-gradient(120% 70% at 50% 0%, ${P.green} 0%, ${P.forest} 48%, ${P.night} 100%)` }}>
-        <span className="welcome-shine" aria-hidden="true" />
-        <button onClick={onClose} className="absolute right-4 top-4 z-20 w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition" style={{ background: P.cream, color: P.night }} aria-label="Close"><X className="w-4 h-4" strokeWidth={2.6} /></button>
+      <div className="welcome-sheet relative w-full max-w-[350px] max-h-[94dvh] overflow-y-auto overflow-x-hidden no-scrollbar rounded-[24px] text-white pb-4"
+        style={{ background: P.forest }}>
+        <button onClick={onClose} className="absolute right-3 top-3 z-20 w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition" style={{ background: P.cream, color: P.night }} aria-label="Close"><X className="w-4 h-4" strokeWidth={2.6} /></button>
 
-        <p className="pt-6 text-center text-[11px] font-bold tracking-[0.22em]" style={{ color: P.lime }}>LEARN · PRACTICE · GET HIRED</p>
-        <h2 id="welcome-title" className="mt-1.5 text-center font-display text-[26px] font-extrabold leading-tight px-12">Now crack interviews here</h2>
+        <p className="pt-5 px-12 text-center text-[13px] font-semibold text-white/75">Learn, practice, get hired</p>
+        <h2 id="welcome-title" className="mt-1 text-center font-display text-[24px] font-bold leading-tight px-8">Prepare for your first tech job</h2>
 
-        <div className="relative mt-3 mx-5 h-[190px] overflow-hidden">
+        <div className={`relative mt-2 mx-5 ${STAGE}`}>
           <Stage key={scene} scene={scene} />
         </div>
         <div className="mt-2 flex justify-center gap-1.5" aria-hidden="true">
@@ -147,12 +143,12 @@ function WelcomeCard({ onClose, navigate, signedIn }) {
 
         <div className="px-5 mt-4">
           <button onClick={() => go(signedIn ? paths.dashboard() : paths.register())}
-            className="welcome-cta relative overflow-hidden w-full h-[48px] rounded-2xl font-display font-bold text-[16px] active:translate-y-[2px] transition"
-            style={{ background: P.lime, color: P.night, boxShadow: `0 14px 30px -14px ${P.lime}` }}>
+            className="w-full h-[48px] rounded-xl font-display font-bold text-[16px] active:opacity-90 transition"
+            style={{ background: P.lime, color: P.night }}>
             {signedIn ? 'Continue learning' : 'Enroll now'}
           </button>
         </div>
-        <p className="mt-3 px-6 flex items-center justify-center gap-1.5 text-[11.5px] text-white/50">
+        <p className="mt-3 px-6 flex items-center justify-center gap-1.5 text-[12px] text-white/70">
           <Laptop className="w-3.5 h-3.5 shrink-0" /> The proctored final needs a laptop and webcam.
         </p>
       </div>
