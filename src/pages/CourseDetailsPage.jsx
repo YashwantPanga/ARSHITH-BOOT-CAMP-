@@ -3,7 +3,7 @@ import { ArrowLeft, Clock, Award, CheckCircle2, ChevronDown, BookOpen, ShieldChe
 import { ProgressBar, RevealText } from '../components/ui';
 import { priceOf, CourseTag } from '../components/CourseCard';
 import CourseSlideshow from '../components/CourseSlideshow';
-import CourseBannerReel, { hasBannerReel } from '../components/CourseBannerReel';
+import CourseVideo, { hasCourseVideo } from '../components/CourseVideo';
 import { slidesForCourse } from '../data/courseGallery';
 import { cleanText, displayTitle } from '../utils/textUtils';
 
@@ -75,8 +75,8 @@ export default function CourseDetailsPage({ course, enrolledCourseId, offer, isL
               </div>
             </div>
             <div className="lg:col-span-5">
-              {hasBannerReel(course.id)
-                ? <CourseBannerReel courseId={course.id} courseTitle={displayTitle(course.title)} onCta={isMine ? onContinue : onEnroll} />
+              {hasCourseVideo(course.id)
+                ? <CourseVideo key={course.id} courseId={course.id} />
                 : <CourseSlideshow slides={slides} courseTitle={displayTitle(course.title)} iconType={course.iconType} />}
             </div>
           </div>
