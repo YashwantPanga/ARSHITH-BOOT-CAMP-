@@ -10,6 +10,7 @@ import { applyTextFixes } from './lib/textFixes.js';
 import { ensureCyberCourse } from './lib/cyberCourse.js';
 import { ensureJavaCourse } from './lib/javaCourse.js';
 import { javaRunnerStatus } from './lib/javaRunner.js';
+import { ping as pingSupabase } from './lib/supabaseStore.js';
 
 const PORT = process.env.PORT || 5000;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -57,6 +58,14 @@ app.listen(PORT, async () => {
   };
   referralJob();
   setInterval(referralJob, 15 * 60 * 1000).unref();
+  // Free Supabase projects pause after 7 days without database requests. This server keeps the data in
+  // memory and only writes on changes, so a quiet week used to pause it (and the site then stayed on
+  // "starting up"). A small read every 6 hours keeps the project active.
+  if (mode === 'supabase') {
+    const keepAlive = () => pingSupabase().catch(err => console.error('[db] keep-alive failed:', err.message));
+    keepAlive();
+    setInterval(keepAlive, 6 * 60 * 60 * 1000).unref();
+  }
 });
 
 // Make sure the last changes reach Supabase before the process exits.

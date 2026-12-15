@@ -42,6 +42,11 @@ export async function loadAll() {
   return Object.fromEntries(rows.map(r => [r.key, r.data]));
 }
 
+/** A tiny read (one key, no data) so Supabase sees activity and does not pause the free project. */
+export async function ping() {
+  await check(await fetch(endpoint('?select=key&limit=1'), { headers: headers() }), 'ping');
+}
+
 /** Inserts or updates the given collections ({ key: data }). */
 export async function upsert(collections) {
   const rows = Object.entries(collections).map(([key, data]) => ({ key, data, updated_at: new Date().toISOString() }));
