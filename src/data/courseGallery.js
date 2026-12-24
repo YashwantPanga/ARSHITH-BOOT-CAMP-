@@ -33,6 +33,11 @@ export const COURSE_GALLERY = {
     { src: U('photo-1563986768609-322da13575f3'), alt: 'A person signing in on a laptop while holding a phone', caption: 'Identity, MFA and access control done right' },
     { src: U('photo-1510511459019-5dda7724fd87'), alt: 'Laptop with green code on its screen in a dark room', caption: 'SOC monitoring, incident response and forensics in safe labs' }
   ],
+  postgresql: [
+    { src: U('photo-1544383835-bda2bc66a55d'), alt: 'Rows of server racks with blue lights in a data centre', caption: 'Run the database behind real apps, from your laptop to the cloud' },
+    { src: U('photo-1551288049-bebda4e38f71'), alt: 'Analytics dashboard with charts on a laptop screen', caption: 'Advanced SQL, window functions and reports that answer real questions' },
+    { src: U('photo-1558494949-ef010cbdcc31'), alt: 'Network cables plugged into a server switch', caption: 'Tuning, security, backups and high availability for production' }
+  ],
   'java-programming': [
     { src: U('photo-1515879218367-8466d910aaa4'), alt: 'Colour-highlighted code on a dark editor screen', caption: 'From your first class to objects, collections and streams' },
     { src: U('photo-1555066931-4365d14bab8c'), alt: 'Code editor open on a laptop screen', caption: 'Every example compiled and run, with its real output' },

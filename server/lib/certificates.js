@@ -9,7 +9,8 @@ const COURSE_CODES = {
   'web-development': 'WD',
   'data-science-ai': 'AIDS',
   'cyber-security': 'CS',
-  'java-programming': 'JV'
+  'java-programming': 'JV',
+  postgresql: 'PG'
 };
 
 function courseCode(course) {

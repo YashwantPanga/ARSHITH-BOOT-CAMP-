@@ -1,8 +1,8 @@
-"""Typesets a complete CodeLekho course book (A4 PDF) from the course content (Cyber Security, Java).
+"""Typesets a complete CodeLekho course book (A4 PDF) from the course content (Cyber Security, Java, PostgreSQL).
 
 Inputs (made by the two scripts next to this one):
-  course.json   node scripts/course-pdf/export-course.mjs <cyber|java> course.json
-  diagrams/     npx vite-node scripts/course-pdf/render-diagrams.jsx <cyber|java> diagrams
+  course.json   node scripts/course-pdf/export-course.mjs <cyber|java|postgres> course.json
+  diagrams/     npx vite-node scripts/course-pdf/render-diagrams.jsx <cyber|java|postgres> diagrams
 Usage:
   python scripts/course-pdf/build_pdf.py <work-dir> <out.pdf>
 Needs PyMuPDF. Fonts: Georgia (headings), Segoe UI (text) and Consolas (code), embedded as subsets.
@@ -29,9 +29,11 @@ COVER = {
                        'Professional Certificate course  ·  For education and authorized practice only'),
     'java-programming': ('From your first program to objects, collections, streams, data structures, files and threads. Fifteen modules with diagrams, tested code examples, practice problems and self-checks.',
                          'Professional Certificate course  ·  Every code example compiled and tested'),
+    'postgresql': ('From your first query to database design, advanced SQL, performance tuning, security, backups and high availability. Fifteen modules with diagrams, worked examples, labs and self-checks.',
+                   'Professional Certificate course  ·  Written for PostgreSQL 15 to 18'),
 }
 BLURB, FOOTNOTE = COVER.get(course['id'], (course.get('shortDescription', ''), 'Professional Certificate course'))
-LABELS = {'python': 'Python', 'bash': 'Terminal', 'powershell': 'PowerShell', 'java': 'Java', 'text': ''}
+LABELS = {'python': 'Python', 'bash': 'Terminal', 'powershell': 'PowerShell', 'java': 'Java', 'sql': 'SQL', 'yaml': 'YAML', 'ini': 'Config', 'text': ''}
 
 # ---------------------------------------------------------------- diagram images
 img_dir = os.path.join(WORK, 'img')

@@ -13,8 +13,8 @@ export const DEFAULT_COURSE_PRICE = 299;
 export const COURSE_PRICES = { 'data-science-ai': 399 };
 /** The course highlighted as the best seller on the site. */
 export const BEST_SELLER_COURSE = 'data-science-ai';
-/** The newest course: shown with its own "New" tag. */
-export const NEW_COURSE = 'cyber-security';
+/** The newest courses: shown with their own "New" tag. */
+export const NEW_COURSES = new Set(['postgresql', 'cyber-security']);
 /** Rupees for a course. COURSE_PRICE in .env overrides every price (e.g. COURSE_PRICE=1 to try a real payment). */
 export function coursePrice(courseId) {
   const v = Number(process.env.COURSE_PRICE);

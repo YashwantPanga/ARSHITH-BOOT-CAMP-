@@ -75,7 +75,7 @@ export function detectLanguage(code = '', hint = '', courseId = '') {
   if (/^\s*(\$|npm |pip |git |cd |mkdir )/m.test(c)) return 'text';
   if (/\b(public\s+class|public\s+static\s+void\s+main|System\.out\.print)/.test(c)) return 'java';
   if (courseId === 'java-programming') return 'java';
-  if (courseId === 'sql-mastery') return 'sql';
+  if (courseId === 'sql-mastery' || courseId === 'postgresql') return 'sql';
   if (courseId === 'web-development') return 'javascript';
   return 'python';
 }

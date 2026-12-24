@@ -6,6 +6,7 @@
 
 import { CYBER_DIAGRAMS } from './cyberDiagrams';
 import { JAVA_DIAGRAMS } from './javaDiagrams';
+import { POSTGRES_DIAGRAMS } from './postgresDiagrams';
 
 export const VISUAL_DIAGRAMS = {
   /* ------------------------------------------------------------------ 01 */
@@ -542,5 +543,5 @@ export const VISUAL_DIAGRAMS = {
 };
 
 export function visualDiagramFor(moduleId) {
-  return VISUAL_DIAGRAMS[moduleId] || CYBER_DIAGRAMS[moduleId] || JAVA_DIAGRAMS[moduleId] || null;
+  return VISUAL_DIAGRAMS[moduleId] || CYBER_DIAGRAMS[moduleId] || JAVA_DIAGRAMS[moduleId] || POSTGRES_DIAGRAMS[moduleId] || null;
 }

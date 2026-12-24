@@ -7,7 +7,7 @@ import { hoursOf, TRACKS } from '../data/meta';
 
 // Certificate-style card art (1600x1000, 16:10) in public/course-cards/, by course id. Other courses
 // keep their own thumbnail.
-const CARD_ART = new Set(['python-programming', 'sql-mastery', 'web-development', 'data-science-ai', 'cyber-security', 'java-programming']);
+const CARD_ART = new Set(['python-programming', 'sql-mastery', 'web-development', 'data-science-ai', 'cyber-security', 'java-programming', 'postgresql']);
 /** The course's card image: certificate-style art when available, otherwise its thumbnail. */
 export const courseArt = (course) => (CARD_ART.has(course.id) ? `/course-cards/${course.id}.webp` : course.thumbnail);
 /** Rupees for this course (0 when courses are free); the server sets it. */
@@ -26,7 +26,7 @@ export function BestSellerBadge({ className = '' }) {
     </span>
   );
 }
-/** The "New" tag on the newest course (Cyber Security): dark with a signal-green edge. */
+/** The "New" tag on the newest courses (PostgreSQL, Cyber Security): dark with a signal-green edge. */
 export function NewBadge({ className = '' }) {
   return (
     <span className={`inline-flex items-center gap-1 rounded-full bg-[#0B0521] px-2.5 py-1 font-display text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#39FF88] ring-1 ring-[#39FF88]/60 shadow-[0_6px_14px_-6px_rgba(10,60,30,.8)] ${className}`}>
