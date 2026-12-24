@@ -65,6 +65,14 @@ export function TrackMark({ type, className = 'w-7 h-7' }) {
           <circle cx="10.5" cy="21.6" r="1.1" fill="#FBF8F1" />
         </svg>
       );
+    case 'mdb':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <path d="M16 3c4.6 4.4 7.4 9.2 7.4 14 0 5.2-3.2 8.6-6.4 9.8L16.6 29h-1.2l-.4-2.2C11.8 25.6 8.6 22.2 8.6 17 8.6 12.2 11.4 7.4 16 3Z" fill="#013A2B" />
+          <path d="M16 6.5v19.8" stroke="#426557" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M16 12.5c2.1 1.4 3.4 3.2 3.4 5.6" stroke="#FBF8F1" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+        </svg>
+      );
     default:
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="6" fill="#013A2B" /></svg>

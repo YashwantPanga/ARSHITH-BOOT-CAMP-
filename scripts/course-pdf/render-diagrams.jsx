@@ -1,5 +1,5 @@
 // Renders a course's slide diagrams to SVG files for the course PDF.
-// Usage: npx vite-node scripts/course-pdf/render-diagrams.jsx <cyber|java|postgres> <out-dir>
+// Usage: npx vite-node scripts/course-pdf/render-diagrams.jsx <cyber|java|postgres|mongodb> <out-dir>
 import React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,8 +8,9 @@ import { SLIDE_SHAPES } from '../../src/components/diagrams/SlideDiagram.jsx';
 import { CYBER_DIAGRAMS } from '../../src/data/cyberDiagrams.js';
 import { JAVA_DIAGRAMS } from '../../src/data/javaDiagrams.js';
 import { POSTGRES_DIAGRAMS } from '../../src/data/postgresDiagrams.js';
+import { MONGODB_DIAGRAMS } from '../../src/data/mongodbDiagrams.js';
 
-const SETS = { cyber: CYBER_DIAGRAMS, java: JAVA_DIAGRAMS, postgres: POSTGRES_DIAGRAMS };
+const SETS = { cyber: CYBER_DIAGRAMS, java: JAVA_DIAGRAMS, postgres: POSTGRES_DIAGRAMS, mongodb: MONGODB_DIAGRAMS };
 const [key = 'cyber', out = 'diagrams'] = process.argv.slice(2);
 if (!SETS[key]) throw new Error(`Unknown course "${key}"`);
 fs.mkdirSync(out, { recursive: true });

@@ -3,7 +3,7 @@ import { CheckCircle2, XCircle, Lightbulb, Play, Loader2, RotateCcw, Trophy, Ale
 import { api } from '../../services/api';
 import CodeEditor from '../CodeEditor';
 import CodeBlock from '../CodeBlock';
-import { runPython, runSql, runJavaScript, resetSqlDb, runJavaCode, javaRunSummary } from '../../utils/runners';
+import { runPython, runSql, runJavaScript, resetSqlDb, runJavaCode, javaRunSummary, runMongo } from '../../utils/runners';
 import { noteCoding } from '../../utils/activity';
 
 const DIFF_TONE = {
@@ -72,6 +72,9 @@ export function ExerciseCard({ ex, index, courseId, moduleId, completed, onCompl
         const { results } = await runSql(code);
         const last = results[results.length - 1];
         set({ status: 'done', output: '', rows: last ? { columns: last.columns, values: last.values } : { columns: [], values: [] }, error: '' });
+      } else if (lang === 'mongodb') {
+        const r = await runMongo(code);
+        set({ status: r.errors.length ? 'error' : 'done', output: r.output, rows: null, error: r.errors.join('\n') });
       } else {
         const { output, errors } = await runJavaScript(code);
         set({ status: errors.length ? 'error' : 'done', output, rows: null, error: errors.join('\n') });
@@ -129,6 +132,12 @@ export function ExerciseCard({ ex, index, courseId, moduleId, completed, onCompl
       <div className="px-4 sm:px-6 py-5 space-y-4 text-[15px] leading-7 text-charcoal/85">
         <div className="space-y-1"><Para text={ex.problem} /></div>
         {ex.data && <div className="rounded-xl bg-cream p-3 text-sm"><Para text={ex.data} /></div>}
+        {ex.expectedOutput && (
+          <div>
+            <p className="text-[11px] font-bold tracking-[0.14em] text-sage mb-1.5">EXPECTED OUTPUT</p>
+            <pre className="m-0 rounded-xl bg-cream border border-brand-900/10 px-3 py-2 font-mono text-[12.5px] leading-6 text-charcoal whitespace-pre-wrap break-words max-h-72 overflow-y-auto thin-scroll">{ex.expectedOutput}</pre>
+          </div>
+        )}
         {ex.instructions?.length > 0 && (
           <ul className="space-y-1.5 text-sm">
             {ex.instructions.map((t, i) => <li key={i} className="flex gap-2"><ListChecks className="w-4 h-4 mt-1 text-sage shrink-0" />{t}</li>)}
@@ -168,7 +177,7 @@ export function ExerciseCard({ ex, index, courseId, moduleId, completed, onCompl
         {isCode && (
           <div className="rounded-xl overflow-hidden border border-black/20">
             <div className="flex items-center gap-2 px-3 h-10 bg-[#0a2620] border-b border-white/5">
-              <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-brand-300">{lang === 'sql' ? 'SQL · sample database' : lang === 'javascript' ? 'JavaScript' : lang === 'java' ? 'Java' : 'Python'}</span>
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-brand-300">{lang === 'sql' ? 'SQL · sample database' : lang === 'mongodb' ? 'MongoDB shell' : lang === 'javascript' ? 'JavaScript' : lang === 'java' ? 'Java' : 'Python'}</span>
               <span className="ml-auto flex items-center gap-1">
                 <button onClick={() => { setCode(ex.starterCode || ''); setRun({ status: 'idle', output: '', rows: null, error: '' }); }} className="h-7 px-2 rounded-md text-[11px] text-brand-200 hover:bg-white/10 flex items-center gap-1" title="Reset to starter code"><RotateCcw className="w-3.5 h-3.5" /> Reset</button>
                 {run.status === 'running' && lang === 'python'

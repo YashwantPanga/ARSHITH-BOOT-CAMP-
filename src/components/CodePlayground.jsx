@@ -3,7 +3,7 @@ import { Play, Square, RotateCcw, X, Terminal, Copy, Check, Database, Keyboard, 
 import { LANG_LABEL } from '../utils/highlight';
 import CodeEditor from './CodeEditor';
 import useIsPhone from '../utils/useIsPhone';
-import { runPython, runSql, resetSqlDb, buildWebDoc, SAMPLE_SCHEMA, runJavaCode, javaRunSummary } from '../utils/runners';
+import { runPython, runSql, resetSqlDb, buildWebDoc, SAMPLE_SCHEMA, runJavaCode, javaRunSummary, runMongo, MONGO_SAMPLE } from '../utils/runners';
 import { noteCoding } from '../utils/activity';
 
 const Ctx = createContext(null);
@@ -15,6 +15,7 @@ const STARTERS = {
   sql: '-- Sample tables: departments, employees, customers, products, orders, order_items\nSELECT d.dept_name, COUNT(*) AS headcount, ROUND(AVG(e.salary), 0) AS avg_salary\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nGROUP BY d.dept_name\nORDER BY avg_salary DESC;\n',
   html: '<section class="hero">\n  <h1>Hello, Arshith!</h1>\n  <p>Edit this HTML and press Run.</p>\n  <button onclick="this.textContent = \'Clicked!\'">Click me</button>\n</section>\n\n<style>\n  .hero { padding: 32px; border-radius: 16px; background: #013A2B; color: #FBF8F1; font-family: Inter, sans-serif; }\n  button { margin-top: 12px; padding: 10px 18px; border: 0; border-radius: 10px; background: #FBF8F1; color: #013A2B; font-weight: 600; }\n</style>\n',
   javascript: '// Practice JavaScript – console output appears below\nconst scores = [72, 88, 95, 64];\nconst avg = scores.reduce((a, b) => a + b, 0) / scores.length;\nconsole.log("Average:", avg.toFixed(1));\ndocument.getElementById("app").innerHTML = `<h2>Average score: ${avg.toFixed(1)}</h2>`;\n',
+  mongodb: '// MongoDB shell: the sample bookstore database is fresh on every run\nuse bookstore\n\ndb.books.find(\n  { category: "Tech" },\n  { _id: 0, title: 1, price: 1 }\n).sort({ price: -1 })\n\ndb.orders.countDocuments({ status: "paid" })\n',
   css: '.card {\n  max-width: 360px;\n  padding: 24px;\n  border-radius: 16px;\n  background: #FBF8F1;\n  border: 1px solid #426557;\n}\n.card-title { color: #013A2B; }\n.btn-primary { display: inline-block; margin-top: 12px; padding: 10px 16px; border-radius: 10px; background: #013A2B; color: #fff; text-decoration: none; }\n'
 };
 
@@ -33,11 +34,12 @@ export function PlaygroundProvider({ children, defaultLang = 'python' }) {
   );
 }
 
-const LANGS = ['python', 'java', 'sql', 'html', 'css', 'javascript'];
+const LANGS = ['python', 'java', 'sql', 'mongodb', 'html', 'css', 'javascript'];
 const RUN_HINT = {
   python: 'Python 3.12 (Pyodide) · runs in your browser · numpy / pandas / matplotlib load on demand',
   java: 'Java · compiled and run on the CodeLekho server in a secure sandbox · use Input for Scanner',
   sql: 'SQLite (sql.js) in your browser · sample e-commerce & HR tables preloaded · PostgreSQL-only syntax may differ',
+  mongodb: 'MongoDB shell (mongosh style) in your browser · sample bookstore data, fresh on every run · server-only commands need your own MongoDB',
   html: 'Live preview in a sandboxed frame',
   css: 'Your CSS is applied to sample markup',
   javascript: 'Runs in a sandboxed frame · console.log output shown below'
@@ -114,6 +116,20 @@ export function PlaygroundModal({ initial, onClose }) {
         if (r.stdout) push('out', r.stdout.replace(/\n$/, ''));
         if (r.stderr) push('err', r.stderr);
         push('info', javaRunSummary(r));
+      } finally {
+        setRunning(false); setStatus('');
+      }
+      return;
+    }
+    if (lang === 'mongodb') {
+      try {
+        setStatus('Running…');
+        const r = await runMongo(code);
+        r.lines.forEach((l) => push(l.k, l.text));
+        r.errors.forEach((e) => push('err', e));
+        push('info', `Finished in ${r.ms} ms · the sample data resets on every run`);
+      } catch (err) {
+        push('err', String(err.message || err));
       } finally {
         setRunning(false); setStatus('');
       }
@@ -203,7 +219,7 @@ export function PlaygroundModal({ initial, onClose }) {
           {/* Output */}
           <div className="flex flex-col min-h-0 bg-white">
             <div className="flex items-center gap-2 px-3 sm:px-4 h-10 sm:h-11 border-b border-brand-900/10">
-              {isWeb ? <Eye className="w-4 h-4 text-sage" /> : lang === 'sql' ? <Database className="w-4 h-4 text-sage" /> : <Terminal className="w-4 h-4 text-sage" />}
+              {isWeb ? <Eye className="w-4 h-4 text-sage" /> : lang === 'sql' || lang === 'mongodb' ? <Database className="w-4 h-4 text-sage" /> : <Terminal className="w-4 h-4 text-sage" />}
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-charcoal/60">{isWeb ? 'Preview & console' : 'Output'}</span>
               {status && <span className="ml-auto flex items-center gap-1.5 text-xs text-sage"><Loader2 className="w-3.5 h-3.5 animate-spin" />{status}</span>}
               {lang === 'sql' && !status && <button onClick={async () => { await resetSqlDb(); setOut([{ k: 'info', text: 'Sample database reset.' }]); setTables([]); }} className="ml-auto text-xs font-semibold text-sage hover:text-brand-900">Reset data</button>}
@@ -234,6 +250,12 @@ export function PlaygroundModal({ initial, onClose }) {
                 ))}
               </div>
 
+              {lang === 'mongodb' && (
+                <details className="mx-4 mb-4 rounded-xl border border-brand-900/10 bg-cream">
+                  <summary className="px-3 py-2 text-xs font-semibold text-brand-900 cursor-pointer">Sample data</summary>
+                  <pre className="px-3 pb-3 text-[11.5px] text-charcoal/70 whitespace-pre-wrap">{MONGO_SAMPLE}</pre>
+                </details>
+              )}
               {lang === 'sql' && (
                 <details className="mx-4 mb-4 rounded-xl border border-brand-900/10 bg-cream">
                   <summary className="px-3 py-2 text-xs font-semibold text-brand-900 cursor-pointer">Sample schema</summary>
@@ -243,7 +265,7 @@ export function PlaygroundModal({ initial, onClose }) {
             </div>
             <div className="hidden sm:flex px-4 py-2 border-t border-brand-900/10 text-[11px] text-charcoal/50 justify-between">
               <span>Ctrl + Enter to run · Tab inserts 4 spaces</span>
-              <span className="hidden sm:inline">{lang === 'java' ? 'Java runs on the server; the first run can take a few seconds' : 'First Python run downloads the runtime (~10 MB)'}</span>
+              <span className="hidden sm:inline">{lang === 'java' ? 'Java runs on the server; the first run can take a few seconds' : lang === 'mongodb' ? 'Every statement prints its result, like mongosh' : 'First Python run downloads the runtime (~10 MB)'}</span>
             </div>
           </div>
         </div>

@@ -15,6 +15,7 @@ import SQL_DIAGRAM_EXPLAIN from '../lessons/sql-diagram-explain.js';
 import { CYBER_ENRICHMENT } from '../courses/cyber-security/build.js';
 import { JAVA_ENRICHMENT } from '../courses/java/build.js';
 import { POSTGRES_ENRICHMENT } from '../courses/postgresql/build.js';
+import { MONGODB_ENRICHMENT } from '../courses/mongodb/build.js';
 
 // Adds the longer per-box explanations (shown when a learner clicks a diagram box).
 const withExplanations = (mods, explain) => Object.fromEntries(Object.entries(mods).map(([id, e]) => [
@@ -30,7 +31,8 @@ const ENRICHMENT = {
   'data-science-ai': { ...ai1, ...ai2, ...ai3 },
   'cyber-security': CYBER_ENRICHMENT,
   'java-programming': JAVA_ENRICHMENT,
-  postgresql: POSTGRES_ENRICHMENT
+  postgresql: POSTGRES_ENRICHMENT,
+  mongodb: MONGODB_ENRICHMENT
 };
 
 export default ENRICHMENT;

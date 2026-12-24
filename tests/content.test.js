@@ -9,11 +9,13 @@ import { validateCatalogue } from '../scripts/validate-content.mjs';
 import { ensureCyberCourse } from '../server/lib/cyberCourse.js';
 import { ensureJavaCourse } from '../server/lib/javaCourse.js';
 import { ensurePostgresCourse } from '../server/lib/postgresCourse.js';
+import { ensureMongodbCourse } from '../server/lib/mongodbCourse.js';
 
 const db = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'server', 'data', 'db.json'), 'utf8'));
 ensureCyberCourse(db); // the server adds the Cyber Security and Java courses at startup
 ensureJavaCourse(db);
 ensurePostgresCourse(db);
+ensureMongodbCourse(db);
 const allModules = db.courses.flatMap(c => c.modules.map(m => ({ course: c, module: m })));
 
 describe('diagram validation', () => {
@@ -108,7 +110,7 @@ describe('enrichment content', () => {
   });
   it('validation script reports zero errors for the whole catalogue', () => {
     const { errors, rows } = validateCatalogue();
-    expect(rows.length).toBe(105);
+    expect(rows.length).toBe(120);
     expect(errors).toEqual([]);
   });
 });

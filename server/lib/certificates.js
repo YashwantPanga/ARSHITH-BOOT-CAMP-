@@ -10,7 +10,8 @@ const COURSE_CODES = {
   'data-science-ai': 'AIDS',
   'cyber-security': 'CS',
   'java-programming': 'JV',
-  postgresql: 'PG'
+  postgresql: 'PG',
+  mongodb: 'MDB'
 };
 
 function courseCode(course) {

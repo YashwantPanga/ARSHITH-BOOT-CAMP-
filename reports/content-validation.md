@@ -1,8 +1,8 @@
 # Content validation report
 
-Generated: 2026-11-28T07:06:52.908Z
+Generated: 2026-12-24T12:36:43.498Z
 
-- Courses: 6 · Modules: 90
+- Courses: 8 · Modules: 120
 - Errors: **0** · Warnings: **0**
 
 Required per module: objectives, concepts, architecture/workflow, practice, summary, references. Optional: case study, knowledge check.
@@ -86,21 +86,51 @@ Required per module: objectives, concepts, architecture/workflow, practice, summ
 | cyber-security/cs-mod-13 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
 | cyber-security/cs-mod-14 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
 | cyber-security/cs-mod-15 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-1 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-2 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-3 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-4 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-5 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-6 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-7 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-8 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-9 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-10 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-11 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-12 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-13 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-14 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
-| java-programming/jv-mod-15 | ✓ | ✓ | ✓ | ✓ (5) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-1 | ✓ | ✓ | ✓ | ✓ (7) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-2 | ✓ | ✓ | ✓ | ✓ (7) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-3 | ✓ | ✓ | ✓ | ✓ (7) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-4 | ✓ | ✓ | ✓ | ✓ (7) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-5 | ✓ | ✓ | ✓ | ✓ (7) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-6 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-7 | ✓ | ✓ | ✓ | ✓ (7) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-8 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-9 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-10 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-11 | ✓ | ✓ | ✓ | ✓ (7) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-12 | ✓ | ✓ | ✓ | ✓ (7) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-13 | ✓ | ✓ | ✓ | ✓ (7) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-14 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| java-programming/jv-mod-15 | ✓ | ✓ | ✓ | ✓ (7) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-1 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-2 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-3 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-4 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-5 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-6 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-7 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-8 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-9 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-10 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-11 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-12 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-13 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-14 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| postgresql/pg-mod-15 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-1 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-2 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-3 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-4 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-5 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-6 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-7 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-8 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-9 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-10 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-11 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-12 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-13 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-14 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| mongodb/mdb-mod-15 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
 
 ## Errors
 

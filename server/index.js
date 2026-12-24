@@ -10,6 +10,7 @@ import { applyTextFixes } from './lib/textFixes.js';
 import { ensureCyberCourse } from './lib/cyberCourse.js';
 import { ensureJavaCourse } from './lib/javaCourse.js';
 import { ensurePostgresCourse } from './lib/postgresCourse.js';
+import { ensureMongodbCourse } from './lib/mongodbCourse.js';
 import { javaRunnerStatus } from './lib/javaRunner.js';
 import { ping as pingSupabase } from './lib/supabaseStore.js';
 
@@ -38,6 +39,7 @@ app.listen(PORT, async () => {
   try { const db = getDb(); const done = ensureCyberCourse(db); if (done) { saveDb(db); console.log(`[courses] Cyber Security course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
   try { const db = getDb(); const done = ensureJavaCourse(db); if (done) { saveDb(db); console.log(`[courses] Java Programming course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
   try { const db = getDb(); const done = ensurePostgresCourse(db); if (done) { saveDb(db); console.log(`[courses] PostgreSQL course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
+  try { const db = getDb(); const done = ensureMongodbCourse(db); if (done) { saveDb(db); console.log(`[courses] MongoDB course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
   javaRunnerStatus().then(st => console.log(st.available ? `[java] practice runner ready (Java ${st.version}, ${st.mode === 'sandbox' ? 'sandboxed' : 'direct'})` : `[java] practice runner off: ${st.reason}`)).catch(err => console.error('[java]', err.message));
   console.log(`=================================================`);
   console.log(` CodeLekho Secure Backend API Running     `);

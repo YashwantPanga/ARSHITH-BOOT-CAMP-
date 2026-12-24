@@ -51,12 +51,21 @@ const RULES = {
     ['str', /"[^"]*"|'[^']*'/y],
   ],
 };
+RULES.mongodb = [
+  ['com', /\/\/[^\n]*|\/\*[\s\S]*?\*\//y],
+  ['str', /`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/y],
+  ['attr', /\$[A-Za-z]\w*/y],
+  ['kw', new RegExp(`\\b(?:${JS_KW}|db|use|show|print|printjson)\\b`, 'y')],
+  ['num', /\b\d+(?:\.\d+)?\b/y],
+  ['fn', /\b[A-Za-z_$][\w$]*(?=\()/y],
+];
 RULES.js = RULES.javascript;
 RULES.py = RULES.python;
 
 export function detectLanguage(code = '', hint = '', courseId = '') {
   const h = String(hint || '').toLowerCase();
   if (h) {
+    if (/mongo/.test(h)) return 'mongodb';
     // config and shell languages first: "json" contains "js" and "powershell" would otherwise fall through
     if (/json|yaml|yml|yara|http|docker|powershell|ps1|bash|shell|^sh$|cmd|text|plain|console/.test(h)) return 'text';
     if (/^java$|^jshell$/.test(h)) return 'java';
@@ -68,6 +77,7 @@ export function detectLanguage(code = '', hint = '', courseId = '') {
     if (/bash|shell|sh|cmd|text|plain/.test(h)) return 'text';
   }
   const c = String(code);
+  if (/\bdb\.\w+\.(find|findOne|insertOne|insertMany|updateOne|updateMany|deleteOne|deleteMany|aggregate|countDocuments|createIndex|replaceOne|distinct|bulkWrite)\(|\bdb\.(createCollection|getCollectionNames|runCommand)\(/m.test(c) && !/\bdef\s|^\s*import\s|^\s*from\s+\w+\s+import|\bawait\b|\bpublic\s+class\b|require\(/m.test(c)) return 'mongodb';
   if (/^\s*(<!doctype|<html|<div|<section|<head|<body|<main|<form|<ul|<nav|<header|<button|<p\b|<h[1-6])/im.test(c)) return 'html';
   if (/\b(SELECT|INSERT\s+INTO|CREATE\s+TABLE|UPDATE\s+\w+\s+SET|DELETE\s+FROM|ALTER\s+TABLE|WITH\s+\w+\s+AS)\b/i.test(c) && !/\bdef\s|import\s+\w+|print\(/.test(c)) return 'sql';
   if (/^\s*([.#:]?[\w-]+[^{;\n]*\{[\s\S]*?:[\s\S]*?;[\s\S]*?\}|:root\s*\{|@media)/m.test(c) && !/function|=>|const |let /.test(c)) return 'css';
@@ -77,6 +87,7 @@ export function detectLanguage(code = '', hint = '', courseId = '') {
   if (courseId === 'java-programming') return 'java';
   if (courseId === 'sql-mastery' || courseId === 'postgresql') return 'sql';
   if (courseId === 'web-development') return 'javascript';
+  if (courseId === 'mongodb') return 'mongodb';
   return 'python';
 }
 
@@ -126,5 +137,5 @@ export function tokenLines(code, lang) {
   return lines;
 }
 
-export const LANG_LABEL = { java: 'Java', python: 'Python', javascript: 'JavaScript', sql: 'SQL', css: 'CSS', html: 'HTML', text: 'Shell' };
-export const isRunnable = (lang) => ['python', 'java', 'javascript', 'sql', 'css', 'html'].includes(lang);
+export const LANG_LABEL = { java: 'Java', python: 'Python', javascript: 'JavaScript', sql: 'SQL', mongodb: 'MongoDB', css: 'CSS', html: 'HTML', text: 'Shell' };
+export const isRunnable = (lang) => ['python', 'java', 'javascript', 'sql', 'mongodb', 'css', 'html'].includes(lang);

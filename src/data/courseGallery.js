@@ -38,6 +38,11 @@ export const COURSE_GALLERY = {
     { src: U('photo-1551288049-bebda4e38f71'), alt: 'Analytics dashboard with charts on a laptop screen', caption: 'Advanced SQL, window functions and reports that answer real questions' },
     { src: U('photo-1558494949-ef010cbdcc31'), alt: 'Network cables plugged into a server switch', caption: 'Tuning, security, backups and high availability for production' }
   ],
+  mongodb: [
+    { src: U('photo-1526374965328-7f61d4dc18c5'), alt: 'Green program code on a dark screen', caption: 'Documents, queries and a live MongoDB shell in every lesson' },
+    { src: U('photo-1460925895917-afdab827c52f'), alt: 'Analytics dashboard with charts on a laptop screen', caption: 'Aggregation pipelines and reports that answer business questions' },
+    { src: U('photo-1558494949-ef010cbdcc31'), alt: 'Network cables plugged into a server switch', caption: 'Indexes, transactions, replication and security for production' }
+  ],
   'java-programming': [
     { src: U('photo-1515879218367-8466d910aaa4'), alt: 'Colour-highlighted code on a dark editor screen', caption: 'From your first class to objects, collections and streams' },
     { src: U('photo-1555066931-4365d14bab8c'), alt: 'Code editor open on a laptop screen', caption: 'Every example compiled and run, with its real output' },

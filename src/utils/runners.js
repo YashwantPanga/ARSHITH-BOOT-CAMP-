@@ -2,8 +2,10 @@
 //  - Python: Pyodide (CPython compiled to WebAssembly) inside a Web Worker, so an infinite loop can be stopped.
 //  - SQL: sql.js (SQLite compiled to WebAssembly) with a small sample database.
 //  - HTML / CSS / JavaScript: rendered in a sandboxed iframe (see CodePlayground).
+//  - MongoDB: a small mongosh-style shell (shared/miniMongo.js) run in a sandboxed iframe on sample data.
 
 import { SAMPLE_SCHEMA } from '../../shared/sampleSchema.js';
+import { createMongoShell } from '../../shared/miniMongo.js';
 
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SQLJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/';
@@ -215,4 +217,41 @@ export function runJavaScript(code, { quietMs = 400, maxMs = 4000, doneMark = nu
     frame.srcdoc = `<!doctype html><html><head>${shim}</head><body><script>${String(code).replace(/<\/script>/gi, '<\\/script>')}<\/script></body></html>`;
     document.body.appendChild(frame);
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* MongoDB (mongosh-style shell on a sample bookstore database)        */
+/* ------------------------------------------------------------------ */
+const MONGO_ERR = '\u0002';
+const MONGO_DONE = '\u0003mongo-run-finished';
+
+/** What the sample database holds, shown under the Practice Lab output. */
+export const MONGO_SAMPLE = [
+  'Database: bookstore (fresh on every run)',
+  'books      { _id, title, category, price, stock, tags[], rating, authorId }  7 documents',
+  'authors    { _id, name, country }  4 documents',
+  'customers  { _id, name, city, email, joined }  4 documents',
+  'orders     { _id, customerId, customer, items[{ bookId, qty, price }], total, status, orderDate }  6 documents'
+].join('\n');
+
+/**
+ * Runs mongosh-style code on a fresh copy of the sample bookstore database inside a sandboxed iframe.
+ * Resolves with { lines: [{ k: 'out' | 'err', text }], output, errors, ms }. `output` is everything the
+ * shell printed (error lines included, as mongosh shows them); `errors` are JavaScript failures.
+ */
+export async function runMongo(code) {
+  const t0 = performance.now();
+  const io = `{out:function(s){console.log(s)},err:function(s){console.log(${JSON.stringify(MONGO_ERR)}+s)}}`;
+  const src = `(${createMongoShell.toString()})(${io}).run(${JSON.stringify(String(code))});console.log(${JSON.stringify(MONGO_DONE)});`;
+  const { output, errors } = await runJavaScript(src, { quietMs: 1500, maxMs: 6000, doneMark: MONGO_DONE });
+  const lines = [];
+  for (const line of String(output).split('\n')) {
+    if (line === MONGO_DONE) continue;
+    if (line.startsWith(MONGO_ERR)) lines.push({ k: 'err', text: line.slice(1) });
+    else if (lines.length && lines[lines.length - 1].k === 'out') lines[lines.length - 1].text += '\n' + line;
+    else lines.push({ k: 'out', text: line });
+  }
+  const finished = String(output).includes(MONGO_DONE);
+  const errs = finished ? errors : [...errors, 'The code did not finish within 6 seconds. Check for a loop that never ends.'];
+  return { lines, output: lines.map((l) => l.text).join('\n').trim(), errors: errs, ms: Math.round(performance.now() - t0) };
 }
