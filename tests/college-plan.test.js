@@ -247,8 +247,8 @@ describe('admin sees and manages a college\'s students', () => {
     expect(list.body.students.map(s => s.email)).not.toContain('third@cp.test');
   });
 
-  it('turning the plan off returns students to normal prices', async () => {
-    await request(app).put(`/api/admin/campus/colleges/${mlrit.id}/plan`).set(admin).send({ freeAccess: false });
+  it('deactivating the college returns students to normal prices', async () => {
+    await request(app).put(`/api/admin/campus/colleges/${mlrit.id}`).set(admin).send({ status: 'inactive' });
     const r = await enrol('mlr@cp.test', 'python-programming');
     expect(r.status).toBe(402);
   });
@@ -260,8 +260,6 @@ describe('activate and deactivate take effect at once', () => {
 
   it('an inactive college refuses its code, and the admin list says why', async () => {
     const db = db$.getDb(); delete db.collegeJoinFails; db$.saveDb(db); // the guessing test above blocked this address
-    await request(app).put(`/api/admin/campus/colleges/${mlrit.id}/plan`).set(admin).send({ freeAccess: true });
-    await request(app).put(`/api/admin/campus/colleges/${mlrit.id}`).set(admin).send({ status: 'inactive' });
     const r = await join('off1@cp.test', 'MLR001');
     expect(r.status).toBe(403);
     expect(r.body.message).toMatch(/not active/);
@@ -277,13 +275,19 @@ describe('activate and deactivate take effect at once', () => {
     expect(r.status).toBe(201);
   });
 
-  it('saving the plan with Free access ticked turns an inactive college on', async () => {
-    await request(app).put(`/api/admin/campus/colleges/${mlrit.id}`).set(admin).send({ status: 'inactive' });
-    const s = await request(app).put(`/api/admin/campus/colleges/${mlrit.id}/plan`).set(admin).send({ freeAccess: true });
-    expect(s.body.activated).toBe(true);
-    expect(s.body.college.status).toBe('active');
-    expect(s.body.college.joinState.join).toBe(true);
+  it('an old record with free access unticked still works when the college is Active', async () => {
+    const db = db$.getDb(); db.colleges.find(c => c.id === mlrit.id).plan.freeAccess = false; db$.saveDb(db);
+    expect((await list()).joinState.join).toBe(true);
     expect((await join('off2@cp.test', 'MLR002')).status).toBe(201);
+  });
+
+  it('making the free plan for an inactive college turns it on', async () => {
+    const c = (await request(app).post('/api/admin/campus/colleges').set(admin).send({ name: 'New Inactive College', code: 'NIC', city: 'Vizag', state: 'Andhra Pradesh', status: 'inactive' })).body.college;
+    expect(c.status).toBe('inactive');
+    const s = await request(app).put(`/api/admin/campus/colleges/${c.id}/plan`).set(admin).send({ seatLimit: 1000 });
+    expect(s.body.activated).toBe(true);
+    expect(s.body.college.joinState.join).toBe(true);
+    expect((await register({ email: 'nic1@cp.test', regNo: '22A51A4243', collegeCode: s.body.college.plan.joinCode })).status).toBe(201);
   });
 
   it('Deactivate blocks new sign-ups at once', async () => {

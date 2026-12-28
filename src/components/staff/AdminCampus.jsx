@@ -114,7 +114,7 @@ function JoinStatus({ state, onActivate, busy }) {
 
 function CollegePlan({ college, onClose, onSaved, onActivate, activating, flash }) {
   const plan = college.plan || {};
-  const [f, setF] = useState(() => ({ freeAccess: !!plan.freeAccess, joinOpen: plan.joinOpen !== false, seatLimit: String(plan.seatLimit || ''), rollFormats: (plan.rollFormats || []).join(', '), requireCollegeEmail: !!plan.requireCollegeEmail, joinUntil: plan.joinUntil ? plan.joinUntil.slice(0, 10) : '' }));
+  const [f, setF] = useState(() => ({ joinOpen: plan.joinOpen !== false, seatLimit: String(plan.seatLimit || ''), rollFormats: (plan.rollFormats || []).join(', '), requireCollegeEmail: !!plan.requireCollegeEmail, joinUntil: plan.joinUntil ? plan.joinUntil.slice(0, 10) : '' }));
   const [code, setCode] = useState(plan.joinCode || '');
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -128,7 +128,7 @@ function CollegePlan({ college, onClose, onSaved, onActivate, activating, flash 
     e.preventDefault(); setBusy(true); setErrors({});
     try {
       const r = await api.updateCollegePlan(college.id, { ...f, seatLimit: Number(f.seatLimit) || 0, joinUntil: f.joinUntil ? new Date(`${f.joinUntil}T23:59:59+05:30`).toISOString() : null });
-      setCode(r.college.plan.joinCode); flash(r.activated ? 'College plan saved. The college is active again, so students can join now.' : 'College plan saved'); onSaved(r.college);
+      setCode(r.college.plan.joinCode); flash(r.activated ? 'Free plan made and the college is on. Share the code with the students.' : 'College plan saved'); onSaved(r.college);
     } catch (err) { setErrors(err.data?.errors || { _: err.message }); } finally { setBusy(false); }
   };
   const newCode = async () => {
@@ -147,10 +147,9 @@ function CollegePlan({ college, onClose, onSaved, onActivate, activating, flash 
       <form onSubmit={save} className="grid sm:grid-cols-2 gap-3">
         <div className="sm:col-span-2"><JoinStatus state={college.joinState} onActivate={() => onActivate(college)} busy={activating} /></div>
         <div className="sm:col-span-2 rounded-2xl bg-emerald-50/60 border border-emerald-100 p-4 text-[13px] text-slate-700 leading-relaxed">
-          Students who join with this college's code study <b>one course at a time, free</b>, and get the certificate free when they pass. After a pass, their next course is free. If they fail a course (both final attempts), they pay the normal price to reopen it or start another; once they pass, the next course is free again.
+          Students who join with this college's code study <b>one course at a time, free</b>, and get the certificate free when they pass. After a pass, their next course is free. If they fail a course (both final attempts), they pay the normal price to reopen it or start another; once they pass, the next course is free again. <b>Active</b> on the college card means the code works; press <b>Deactivate</b> to stop it.
         </div>
         <div className="sm:col-span-2 space-y-2.5">
-          {check('freeAccess', 'Free access for this college\'s students', 'Turn off when the agreement ends: students then pay normal prices.')}
           {check('joinOpen', 'New students can join with the code')}
           {check('requireCollegeEmail', 'Only college email addresses can join', college.domains?.length ? `Allowed: @${college.domains.join(', @')}` : 'Add the college email domain in Edit first.')}
         </div>

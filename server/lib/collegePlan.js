@@ -13,7 +13,7 @@
 //   - A student belongs to one college for good. Roll numbers are unique inside a college, emails are
 //     unique everywhere, and codes are checked on the server with limits against guessing and sharing.
 //
-// Stored on each college (db.colleges[]): plan = { freeAccess, joinCode, oldJoinCodes[], joinOpen,
+// Stored on each college (db.colleges[]): plan = { joinCode, oldJoinCodes[], joinOpen,
 // seatLimit, rollFormats[], requireCollegeEmail, joinUntil, updatedAt }.
 // Stored on each learner (db.learners[email]): collegeId, collegeJoinedAt.
 import crypto from 'crypto';
@@ -58,7 +58,6 @@ export function rollMatches(roll, formats = []) {
 export function cleanPlan(input = {}, existing = {}) {
   const errors = {};
   const pick = (k, d) => (input[k] === undefined ? (existing[k] ?? d) : input[k]);
-  const freeAccess = !!pick('freeAccess', false);
   const joinOpen = !!pick('joinOpen', true);
   const requireCollegeEmail = !!pick('requireCollegeEmail', false);
   const seatLimit = Number(pick('seatLimit', 0)) || 0;
@@ -73,7 +72,7 @@ export function cleanPlan(input = {}, existing = {}) {
     if (Number.isNaN(d.getTime())) errors.joinUntil = 'Enter a valid last date for joining.';
     else joinUntil = d.toISOString();
   }
-  const plan = { freeAccess, joinOpen, requireCollegeEmail, seatLimit, rollFormats, joinUntil };
+  const plan = { joinOpen, requireCollegeEmail, seatLimit, rollFormats, joinUntil };
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, plan };
 }
 
@@ -84,13 +83,15 @@ export function updatePlan(db, collegeId, input, actor, now = Date.now()) {
   const r = cleanPlan(input, college.plan || {});
   if (!r.ok) return r;
   if (r.plan.requireCollegeEmail && !(college.domains || []).length) return { ok: false, errors: { requireCollegeEmail: 'Add the college email domain (for example abc.edu.in) to the college first.' } };
-  const before = college.plan?.freeAccess;
-  college.plan = { ...(college.plan || {}), ...r.plan, joinCode: college.plan?.joinCode || newJoinCode(db, college), oldJoinCodes: college.plan?.oldJoinCodes || [], updatedAt: new Date(now).toISOString() };
-  // ticking Free access and saving means "let the students in": an inactive college is turned on too
-  const activated = college.plan.freeAccess && college.status !== 'active';
+  const first = !college.plan?.joinCode;
+  // one switch: the college's Active / Inactive status. freeAccess is kept only for older records.
+  const { freeAccess: _old, ...rest } = college.plan || {};
+  college.plan = { ...rest, ...r.plan, joinCode: college.plan?.joinCode || newJoinCode(db, college), oldJoinCodes: college.plan?.oldJoinCodes || [], updatedAt: new Date(now).toISOString() };
+  // making the free plan for the first time means "let the students in": the college is turned on
+  const activated = first && college.status !== 'active';
   if (activated) { college.status = 'active'; college.updatedAt = new Date(now).toISOString(); }
-  audit(db, actor, 'college.plan', collegeId, before !== college.plan.freeAccess ? `free access ${college.plan.freeAccess ? 'on' : 'off'}` : 'plan settings updated', now);
-  if (activated) audit(db, actor, 'college.update', collegeId, 'status inactive -> active (free plan saved)', now);
+  audit(db, actor, 'college.plan', collegeId, first ? 'free plan created' : 'plan settings updated', now);
+  if (activated) audit(db, actor, 'college.update', collegeId, 'status inactive -> active (free plan created)', now);
   return { ok: true, college, activated };
 }
 
@@ -116,13 +117,12 @@ export const collegeStudents = (db, collegeId) => Object.values(db.learners || {
 export function joinState(db, college, now = Date.now()) {
   const p = college?.plan || {};
   const off = (message, fix, free = false) => ({ join: false, free, fix, message });
-  if (!p.joinCode) return off('Free plan is not set up. Open Free plan, tick Free access and save.', 'plan');
-  if (college.status !== 'active') return off('College is inactive, so students cannot join and courses are not free. Press Activate.', 'activate');
-  if (!p.freeAccess) return off('Free access is off. Open Free plan, tick Free access and save.', 'plan');
+  if (!p.joinCode) return off('No free plan yet. Press Free plan, then Save plan, to get a join code.', 'plan');
+  if (college.status !== 'active') return off('Inactive: the code does not work and courses are not free. Press Activate.', 'activate');
   if (!p.joinOpen) return off('Joining is closed. Students who joined still study free.', 'plan', true);
   if (p.joinUntil && now > new Date(p.joinUntil).getTime()) return off('The last date to join has passed. Students who joined still study free.', 'plan', true);
   if (p.seatLimit && collegeStudents(db, college.id).length >= p.seatLimit) return off('All seats are taken. Students who joined still study free.', 'plan', true);
-  return { join: true, free: true, fix: null, message: 'Students can join now with the code.' };
+  return { join: true, free: true, fix: null, message: 'On: students can join now with this code.' };
 }
 
 /* ---------------------------------------------------------------- joining */
@@ -156,7 +156,7 @@ export function checkJoin(db, { code, email, roll, ip = '', currentEmail = null 
     return wrong(retired ? 'This college code has been replaced. Ask your college for the new code.' : 'This college code is not valid. Check it with your college.');
   }
   const plan = college.plan;
-  if (college.status !== 'active' || !plan.freeAccess) return { ok: false, status: 403, field: 'collegeCode', message: 'Your college\'s CodeLekho plan is not active right now. Please contact your college.' };
+  if (college.status !== 'active') return { ok: false, status: 403, field: 'collegeCode', message: 'Your college\'s CodeLekho plan is not active right now. Please contact your college.' };
   if (!plan.joinOpen) return { ok: false, status: 403, field: 'collegeCode', message: 'Joining is closed for your college right now. Please contact your college.' };
   if (plan.joinUntil && now > new Date(plan.joinUntil).getTime()) return { ok: false, status: 403, field: 'collegeCode', message: 'The last date to join with this college code has passed. Please contact your college.' };
 
@@ -231,7 +231,7 @@ export function collegeAccess(db, email, { courseStatus, paid = true } = {}) {
   const learner = db.learners?.[norm(email)];
   if (!learner?.collegeId) return null;
   const college = (db.colleges || []).find(c => c.id === learner.collegeId);
-  if (!college || college.status !== 'active' || !college.plan?.freeAccess) return null;
+  if (!college || college.status !== 'active' || !college.plan?.joinCode) return null;
   const outcomes = courseOutcomes(db, norm(email), courseStatus);
   // the free slot: an unfinished course the learner got free through the college plan
   const active = outcomes.find(o => o.status === 'active' && o.free);

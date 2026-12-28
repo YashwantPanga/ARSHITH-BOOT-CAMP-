@@ -89,6 +89,29 @@ export function saveDb(data) {
   }
 }
 
+/**
+ * Runs fn(db) together with every other batched write that arrives in the same moment: one read of
+ * the database, all changes in order, one save. Each fn runs on the live copy without any await, so
+ * checks such as "is this roll number taken" or "is a seat left" see the changes made before it.
+ * Many students signing up at once then cost one database write per batch instead of one each.
+ */
+let batch = [];
+export function batchedWrite(fn) {
+  return new Promise((resolve, reject) => {
+    batch.push({ fn, resolve, reject });
+    if (batch.length === 1) setImmediate(runBatch);
+  });
+}
+function runBatch() {
+  const jobs = batch;
+  batch = [];
+  let db;
+  try { db = getDb(); } catch (err) { for (const j of jobs) j.reject(err); return; }
+  const results = jobs.map(j => { try { return { ok: true, value: j.fn(db) }; } catch (err) { return { ok: false, err }; } });
+  try { saveDb(db); } catch (err) { for (const j of jobs) j.reject(err); return; }
+  results.forEach((r, i) => (r.ok ? jobs[i].resolve(r.value) : jobs[i].reject(r.err)));
+}
+
 function scheduleSync() {
   clearTimeout(pending);
   pending = setTimeout(() => { pending = null; flushDb(); }, 250);

@@ -1,10 +1,10 @@
 import express from 'express';
 import { attribute as attributeReferral } from '../lib/referrals.js';
 import { enrolledCourseIds } from '../lib/enrolledCourses.js';
-import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { getDb, saveDb, logActivity } from '../db.js';
+import { getDb, saveDb, readDb, batchedWrite, logActivity } from '../db.js';
+import { hashPassword, verifyPassword, isLegacyHash, DUMMY_HASH } from '../lib/passwords.js';
 import { signLearnerToken, learnerFromRequest } from '../middleware/learnerAuth.js';
 import { JWT_SECRET } from '../middleware/auth.js';
 import { KNOWN_DEFAULT_PASSWORDS } from './authRoutes.js';
@@ -122,19 +122,28 @@ router.post('/learners/register', async (req, res) => {
   if (!/^[A-Z0-9-]{4,20}$/.test(regNo)) return res.status(400).json({ success: false, message: 'Registration / ID number must be 4-20 letters or digits (for example 21CS045 or EMP1024).' });
   if (phone.replace(/\D/g, '').length < 10) return res.status(400).json({ success: false, message: 'Please enter a valid phone number (at least 10 digits).' });
   if (password.length < 6) return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
+  if (readDb().learners?.[email]) return res.status(409).json({ success: false, field: 'email', message: 'An account with this email already exists. Please log in instead.' });
 
-  const db = getDb();
+  // hash first (off the main thread); the checks and the save then run in one step inside a batch,
+  // so two sign-ups at the same moment can never take the same email, roll number or last seat
+  const passwordHash = await hashPassword(password);
+  const out = await batchedWrite(db => createAccount(db, { email, regNo, name, phone, passwordHash, collegeCode: req.body.collegeCode, ip: req.ip || '', referralCode: req.body.referralCode, referralSource: req.body.referralSource }));
+  res.status(out.status).json(out.body);
+});
+
+/** Creates the account on the live database copy. Returns { status, body } for the response. */
+function createAccount(db, { email, regNo, name, phone, passwordHash, collegeCode, ip, referralCode, referralSource }) {
   if (!db.learners) db.learners = {};
-  if (db.learners[email]) return res.status(409).json({ success: false, field: 'email', message: 'An account with this email already exists. Please log in instead.' });
+  if (db.learners[email]) return { status: 409, body: { success: false, field: 'email', message: 'An account with this email already exists. Please log in instead.' } };
   // College plan: a valid college code links the new account to that college (roll number = regNo)
   let college = null;
-  if (String(req.body.collegeCode || '').trim()) {
-    const j = checkJoin(db, { code: req.body.collegeCode, email, roll: regNo, ip: req.ip || '' });
-    if (!j.ok) { saveDb(db); return res.status(j.status).json({ success: false, field: j.field, message: j.message }); }
+  if (String(collegeCode || '').trim()) {
+    const j = checkJoin(db, { code: collegeCode, email, roll: regNo, ip });
+    if (!j.ok) return { status: j.status, body: { success: false, field: j.field, message: j.message } }; // the failed try is saved with the batch
     college = j.college;
   }
   if (!college && regNoTaken(db, regNo, '')) {
-    return res.status(409).json({ success: false, field: 'regNo', message: 'This registration / ID number is already used by another account. Please choose a different one - for example add your initials.' });
+    return { status: 409, body: { success: false, field: 'regNo', message: 'This registration / ID number is already used by another account. Please choose a different one - for example add your initials.' } };
   }
 
   const learner = {
@@ -143,7 +152,7 @@ router.post('/learners/register', async (req, res) => {
     name,
     regNo,
     phone,
-    passwordHash: bcrypt.hashSync(password, 10),
+    passwordHash,
     createdAt: new Date().toISOString()
   };
   db.learners[email] = learner;
@@ -171,21 +180,19 @@ router.post('/learners/register', async (req, res) => {
   }
   // Refer & Earn: the code from a referral link (or typed in) links this account to its referrer
   let referral = null;
-  if (req.body.referralCode) {
-    const r = attributeReferral(db, email, req.body.referralCode, { source: req.body.referralSource === 'link' ? 'link' : 'code' });
+  if (referralCode) {
+    const r = attributeReferral(db, email, referralCode, { source: referralSource === 'link' ? 'link' : 'code' });
     referral = r.ok ? 'applied' : r.reason;
   }
-  saveDb(db);
-
-  res.status(201).json({
+  return { status: 201, body: {
     success: true,
     email,
     referral,
     learner: publicLearner(db, learner),
     token: signLearnerToken(email),
     message: 'Your account is ready.'
-  });
-});
+  } };
+}
 
 router.post('/learners/verify-email', (req, res) => {
   const email = normEmail(req.body.email);
@@ -240,12 +247,14 @@ router.post('/learners/reset-password', async (req, res) => {
   const email = normEmail(req.body.email);
   const password = String(req.body.password || '');
   if (password.length < 6) return res.status(400).json({ success: false, field: 'password', message: 'Password must be at least 6 characters.' });
+  if (!readDb().learners?.[email]) return res.status(400).json({ success: false, message: CODE_MESSAGES.invalid });
+  const newHash = await hashPassword(password);
   const db = getDb();
   const learner = db.learners?.[email];
   if (!learner) return res.status(400).json({ success: false, message: CODE_MESSAGES.invalid });
   const verdict = checkOneTimeCode(learner, 'passwordReset', { code: req.body.code, token: req.body.token });
   if (verdict !== 'ok') { saveDb(db); return res.status(400).json({ success: false, code: verdict.toUpperCase(), message: CODE_MESSAGES[verdict] }); }
-  learner.passwordHash = bcrypt.hashSync(password, 10);
+  learner.passwordHash = newHash;
   learner.passwordChangedAt = new Date().toISOString(); // signs out every existing session
   delete learner.passwordReset;
   // Receiving the reset code proves ownership of the address.
@@ -259,14 +268,13 @@ router.post('/learners/reset-password', async (req, res) => {
 // Every failed sign-in gets this same answer and status, whatever was wrong.
 const LOGIN_FAILED = 'Incorrect email, registration / ID number or password.';
 // Compared against when there is no account, so every attempt costs one password check.
-const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), 10);
 // Failed sign-ins per address (email lockout above is per account; this one slows spraying many emails).
 const ipFails = new Map();
 const IP_LIMIT = 20, IP_WINDOW_MS = 15 * 60 * 1000;
 
 const adminEmail = (db) => normEmail(process.env.ADMIN_EMAIL || db.admin?.email || '');
 
-router.post('/learners/login', (req, res) => {
+router.post('/learners/login', async (req, res) => {
   const email = normEmail(req.body.email);
   const regNo = normReg(req.body.regNo);
   const password = String(req.body.password || '');
@@ -287,17 +295,20 @@ router.post('/learners/login', (req, res) => {
     return res.status(401).json({ success: false, message: LOGIN_FAILED });
   };
 
-  const db = getDb();
-  const admin = db.admin;
-  const isAdmin = !!email && !!admin?.passwordHash && email === adminEmail(db);
-  const learner = isAdmin ? null : db.learners?.[email];
-
-  // exactly one password comparison on every path
-  let passwordOk = false;
-  try { passwordOk = bcrypt.compareSync(password, isAdmin ? admin.passwordHash : (learner?.passwordHash || DUMMY_HASH)); } catch { passwordOk = false; }
+  // exactly one password comparison on every path; it runs off the main thread, then the database
+  // is read fresh so nothing saved meanwhile is overwritten
+  const snap = readDb();
+  const adminHash = snap.admin?.passwordHash;
+  const isAdmin = !!email && !!adminHash && email === adminEmail(snap);
+  const stored = isAdmin ? adminHash : snap.learners?.[email]?.passwordHash;
+  const passwordOk = await verifyPassword(password, stored || DUMMY_HASH) && !!stored;
+  // an older bcrypt hash is replaced with a faster-to-check scrypt one (learners only)
+  const upgraded = !isAdmin && passwordOk && isLegacyHash(stored) ? await hashPassword(password) : null;
   if (!email || !password) return fail();
 
   if (isAdmin) {
+    const db = getDb();
+    const admin = db.admin;
     // the admin needs no registration number
     if (!passwordOk || KNOWN_DEFAULT_PASSWORDS.includes(password)) return fail();
     attempts.delete(email);
@@ -309,18 +320,25 @@ router.post('/learners/login', (req, res) => {
     return res.json({ success: true, learner: { name: admin.name, email: admin.email, staff: true }, token: null, staffToken });
   }
 
-  if (!learner || !passwordOk || !regNo || learner.regNo !== regNo) return fail();
-
+  if (!passwordOk || !regNo || snap.learners?.[email]?.regNo !== regNo) return fail();
+  // the small write (last activity, hash upgrade) joins other sign-ins in one batch
+  const out = await batchedWrite(db => {
+    const learner = db.learners?.[email];
+    if (!learner || learner.regNo !== regNo) return { fail: true };
+    if (upgraded && learner.passwordHash === stored) learner.passwordHash = upgraded;
+    // Older accounts that never entered their sign-up code can sign in too (sign-up codes were removed).
+    const student = (db.students || []).find(s => normEmail(s.email) === email);
+    if (student) {
+      if (String(student.status || '').toLowerCase() === 'deactivated') return { deactivated: true };
+      student.lastActivity = new Date().toISOString();
+    }
+    return { learner: publicLearner(db, learner) };
+  });
+  if (out.fail) return fail();
   attempts.delete(email);
   ipFails.delete(ip);
-  // Older accounts that never entered their sign-up code can sign in too (sign-up codes were removed).
-  const student = (db.students || []).find(s => normEmail(s.email) === email);
-  if (student) {
-    if (String(student.status || '').toLowerCase() === 'deactivated') return res.status(403).json({ success: false, message: 'This account has been deactivated. Please contact support.' });
-    student.lastActivity = new Date().toISOString();
-    saveDb(db);
-  }
-  res.json({ success: true, learner: publicLearner(db, learner), token: signLearnerToken(email) });
+  if (out.deactivated) return res.status(403).json({ success: false, message: 'This account has been deactivated. Please contact support.' });
+  res.json({ success: true, learner: out.learner, token: signLearnerToken(email) });
 });
 
 /* ---------- my profile (signed-in learner) ---------- */
@@ -373,18 +391,22 @@ router.post('/learners/me/college', (req, res) => {
   res.json({ success: true, message: `You have joined ${j.college.name}. Your courses are now free under your college plan, one course at a time.`, learner: publicLearner(db, learner) });
 });
 
-router.post('/learners/change-password', (req, res) => {
+router.post('/learners/change-password', async (req, res) => {
   const email = learnerFromRequest(req);
   if (!email) return res.status(401).json({ success: false, code: 'LEARNER_AUTH_REQUIRED', message: 'Please sign in again.' });
+  const stored = readDb().learners?.[email]?.passwordHash;
+  if (!stored) return res.status(401).json({ success: false, code: 'LEARNER_AUTH_REQUIRED', message: 'Please sign in again.' });
+  const current = String(req.body.currentPassword || '');
+  const next = String(req.body.newPassword || '');
+  if (!(await verifyPassword(current, stored))) return res.status(400).json({ success: false, field: 'currentPassword', message: 'Your current password is not correct.' });
+  if (next.length < 6) return res.status(400).json({ success: false, field: 'newPassword', message: 'The new password must be at least 6 characters.' });
+  if (next === current) return res.status(400).json({ success: false, field: 'newPassword', message: 'Choose a password different from the current one.' });
+  const newHash = await hashPassword(next);
   const db = getDb();
   const learner = db.learners?.[email];
   if (!learner) return res.status(401).json({ success: false, code: 'LEARNER_AUTH_REQUIRED', message: 'Please sign in again.' });
-  const current = String(req.body.currentPassword || '');
-  const next = String(req.body.newPassword || '');
-  if (!bcrypt.compareSync(current, learner.passwordHash)) return res.status(400).json({ success: false, field: 'currentPassword', message: 'Your current password is not correct.' });
-  if (next.length < 6) return res.status(400).json({ success: false, field: 'newPassword', message: 'The new password must be at least 6 characters.' });
-  if (next === current) return res.status(400).json({ success: false, field: 'newPassword', message: 'Choose a password different from the current one.' });
-  learner.passwordHash = bcrypt.hashSync(next, 10);
+  if (learner.passwordHash !== stored) return res.status(409).json({ success: false, message: 'Your password was changed somewhere else. Please sign in again.' });
+  learner.passwordHash = newHash;
   learner.passwordChangedAt = new Date().toISOString();
   saveDb(db);
   sendMail({ to: email, ...passwordChangedEmail({ name: learner.name }) }).catch(() => {});
