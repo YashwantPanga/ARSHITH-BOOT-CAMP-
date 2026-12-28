@@ -146,7 +146,7 @@ function AppShell() {
     college: enrollState?.college || null
   }), [studentUser, enrollState, enrolledIds, closedIds, adminReader, courses]);
   // a college student whose free access is not paused sees every course as free
-  const collegeFree = !!enrollState?.college && !enrollState.college.mustPay;
+  const collegeFree = !!enrollState?.college && !enrollState.college.mustPay && !enrollState.college.activeCourseId;
 
   const saveUser = useCallback((u) => {
     setStudentUser(u);
@@ -266,12 +266,12 @@ function AppShell() {
     }
     // college plan: one course at a time; free unless the free access is paused after a failed course
     const college = enrollState?.college;
-    if (college && college.activeCourseId && college.activeCourseId !== courseId) {
+    if (college && college.activeCourseId && college.activeCourseId !== courseId && !enrolledIds.includes(courseId)) {
+      // the free course is still running: this one can be bought now (normal price) and studied alongside
       const current = courses.find(c => c.id === college.activeCourseId);
-      toast(`Finish ${current?.title || 'your current course'} first. With your college plan you study one course at a time, and your next course is free once you pass.`, 'info', 6500);
-      return;
+      toast(`Your free course ${current?.title || ''} is not finished yet. Pass it to get your next course free, or buy this one now.`, 'info', 6500);
     }
-    if (college && !college.mustPay && !retake) {
+    if (college && !college.mustPay && !college.activeCourseId && !retake) {
       setEnrollTarget(course || { id: courseId, title: courseId });
       return;
     }

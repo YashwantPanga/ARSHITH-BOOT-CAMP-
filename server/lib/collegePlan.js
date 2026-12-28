@@ -3,8 +3,10 @@
 // The admin turns on the plan for a college (Admin → Campus). The college gets a secret join code,
 // e.g. VJIT-7K2P9XQM, which it shares with its own students only. A student signs up (or joins later
 // from their profile) with that code and their college roll number. From then on:
-//   - They study one course at a time, free. Passing its final gives the certificate, free.
+//   - They study one FREE course at a time. Passing its final gives the certificate, free.
 //   - After a pass they may start their next course, again free.
+//   - While a free course is unfinished they may still BUY other courses (normal price) and study them
+//     at the same time; only the free slot waits for the free course to be passed.
 //   - If they fail a course (both final attempts used), the free access pauses: reopening that course,
 //     or starting another one, costs the normal course price. When they pass a course again, their
 //     next course is free again.
@@ -194,7 +196,7 @@ function courseOutcomes(db, email, courseStatus) {
     const mine = attempts.filter(a => a.courseId === id);
     const passedAt = mine.filter(a => a.passed).map(a => a.submittedAt || a.completedAt || '').sort()[0] || null;
     const lastAt = mine.map(a => a.submittedAt || a.completedAt || '').sort().pop() || enrolmentRecord(db, email, id)?.enrolledAt || '';
-    return { id, status, passedAt, endedAt: status === 'failed' ? lastAt : passedAt };
+    return { id, status, passedAt, endedAt: status === 'failed' ? lastAt : passedAt, free: enrolmentRecord(db, email, id)?.by === 'college' };
   });
 }
 
@@ -210,7 +212,8 @@ export function collegeAccess(db, email, { courseStatus, paid = true } = {}) {
   const college = (db.colleges || []).find(c => c.id === learner.collegeId);
   if (!college || college.status !== 'active' || !college.plan?.freeAccess) return null;
   const outcomes = courseOutcomes(db, norm(email), courseStatus);
-  const active = outcomes.find(o => o.status === 'active');
+  // the free slot: an unfinished course the learner got free through the college plan
+  const active = outcomes.find(o => o.status === 'active' && o.free);
   const lastPass = outcomes.map(o => o.passedAt).filter(Boolean).sort().pop() || '';
   // free access pauses after a failed course, until the learner passes a course after that failure
   const failed = outcomes.filter(o => o.status === 'failed' && String(o.endedAt) > lastPass).sort((a, b) => String(b.endedAt).localeCompare(String(a.endedAt)))[0];
@@ -218,5 +221,5 @@ export function collegeAccess(db, email, { courseStatus, paid = true } = {}) {
 }
 
 /** Message shown when a college student tries to start a second course before finishing the first. */
-export const finishFirstMessage = (title) => `Finish ${title || 'your current course'} first. With your college plan you study one course at a time, and your next course is free once you pass.`;
+export const finishFirstMessage = (title, price) => `Your free course${title ? ` ${title}` : ''} is not finished yet. Pass it to get your next course free, or buy this course now for ₹${price} and study both.`;
 export const mustPayMessage = (failedTitle, price) => `You did not pass ${failedTitle || 'your last course'}, so your college's free access is paused. Pay ₹${price} to reopen it or to start another course. Pass it, and your next course is free again.`;

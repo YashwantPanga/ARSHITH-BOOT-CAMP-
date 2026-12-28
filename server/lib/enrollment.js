@@ -73,8 +73,10 @@ export function collegeGate(db, email, courseId, { forPayment = false } = {}) {
   const ca = collegeState(db, email);
   if (!ca) return null;
   const title = (id) => (db.courses || []).find(c => c.id === id)?.title;
+  // a free course is still running: another course can be bought (normal price), not taken free
   if (ca.activeCourseId && ca.activeCourseId !== courseId) {
-    return { status: 409, body: { success: false, code: 'FINISH_CURRENT', courseId: ca.activeCourseId, message: finishFirstMessage(title(ca.activeCourseId)) } };
+    if (forPayment) return null;
+    return { status: 402, body: { success: false, code: 'PAYMENT_REQUIRED', price: priceFor(courseId), college: true, freeCourseId: ca.activeCourseId, message: finishFirstMessage(title(ca.activeCourseId), priceFor(courseId)) } };
   }
   if (!ca.mustPay) {
     return forPayment

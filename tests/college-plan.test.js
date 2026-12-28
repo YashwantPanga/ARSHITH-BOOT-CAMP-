@@ -145,6 +145,12 @@ describe('students join with the college code', () => {
 
 describe('free courses, one at a time, pay after a fail', () => {
   const A = 'asha@cp.test';
+  it('does not let a course be paid for while the free slot is open', async () => {
+    const q = await request(app).get('/api/payments/quote?courseId=python-programming').set('X-Learner-Token', tokens[A]);
+    expect(q.status).toBe(409);
+    expect(q.body.code).toBe('COLLEGE_FREE');
+  });
+
   it('starts the first course free', async () => {
     const r = await enrol(A, 'python-programming');
     expect(r.status).toBe(200);
@@ -152,15 +158,14 @@ describe('free courses, one at a time, pay after a fail', () => {
     expect(r.body.college.activeCourseId).toBe('python-programming');
   });
 
-  it('asks to finish the current course before another', async () => {
+  it('while the free course is unfinished, another course is not free but can be bought', async () => {
     const r = await enrol(A, 'sql-mastery');
-    expect(r.status).toBe(409);
-    expect(r.body.code).toBe('FINISH_CURRENT');
-  });
-
-  it('does not let a free course be paid for', async () => {
+    expect(r.status).toBe(402);
+    expect(r.body.code).toBe('PAYMENT_REQUIRED');
+    expect(r.body.message).toMatch(/not finished yet/);
     const q = await request(app).get('/api/payments/quote?courseId=sql-mastery').set('X-Learner-Token', tokens[A]);
-    expect(q.status).toBe(409);
+    expect(q.status).toBe(200);
+    expect(q.body.originalPaise).toBe(29900);
   });
 
   it('after a pass, the next course is free', async () => {
@@ -194,6 +199,24 @@ describe('free courses, one at a time, pay after a fail', () => {
     expect(st.college.mustPay).toBe(false);
     const r = await enrol(A, 'web-development');
     expect(r.status).toBe(200);
+  });
+
+  it('a bought course runs alongside the free one; passing the free one opens the next free course', async () => {
+    const D = 'dev@cp.test';
+    expect((await enrol(D, 'python-programming')).status).toBe(200); // free
+    const { enrol: enrolLib } = await import('../server/lib/enrollment.js');
+    const db = db$.getDb();
+    enrolLib(db, D, 'sql-mastery', { paid: true, by: 'cashfree' }); // bought while Python is running
+    db$.saveDb(db);
+    let st = await state(D);
+    expect(st.courses['python-programming']).toBe('active');
+    expect(st.courses['sql-mastery']).toBe('active');
+    expect(st.college.activeCourseId).toBe('python-programming');
+    finalResult(D, 'python-programming', true, 0);
+    const next = await enrol(D, 'web-development');
+    expect(next.status).toBe(200); // free, although the bought SQL course is still running
+    st = await state(D);
+    expect(st.college.activeCourseId).toBe('web-development');
   });
 
   it('does not apply to learners outside a college', async () => {
