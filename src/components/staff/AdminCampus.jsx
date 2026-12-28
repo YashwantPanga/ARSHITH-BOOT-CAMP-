@@ -79,7 +79,7 @@ function CollegeForm({ college, onSaved, onClose, flash }) {
         <Field label="College name" error={errors.name} wide><input value={f.name} onChange={set('name')} className={input} /></Field>
         <Field label="College code (unique, e.g. ABC001)" error={errors.code}><input value={f.code} onChange={(e) => setF(x => ({ ...x, code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }))} className={`${input} font-mono`} maxLength={12} /></Field>
         <Field label="Status"><select value={f.status} onChange={set('status')} className={input}><option value="active">Active</option><option value="inactive">Inactive</option></select></Field>
-        <Field label="Official email domain (optional, for your records)" error={errors.domains} wide><input value={f.domains} onChange={set('domains')} className={input} placeholder="abc.edu.in" /></Field>
+        <Field label="Official email domain (optional; needed for &quot;only college emails&quot;)" error={errors.domains} wide><input value={f.domains} onChange={set('domains')} className={input} placeholder="abc.edu.in" /></Field>
         <Field label="Logo" error={errors.logo}>
           <span className="flex items-center gap-3">{f.logo ? <img src={f.logo} alt="" className="w-12 h-12 rounded-xl object-contain border border-slate-200 bg-white" /> : <span className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center"><Building2 className="w-5 h-5 text-slate-400" /></span>}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={pickLogo} className="text-[12.5px]" /></span>
         </Field>
@@ -95,9 +95,100 @@ function CollegeForm({ college, onSaved, onClose, flash }) {
   );
 }
 
+/* ---------------------------------------------------------------- college plan (free access) */
+/**
+ * Free access for a college's students: the join code they sign up with, the joining limits, and the
+ * list of students who joined. Rules (one course at a time, pay after a failed course) are on the server.
+ */
+function CollegePlan({ college, onClose, onSaved, flash }) {
+  const plan = college.plan || {};
+  const [f, setF] = useState(() => ({ freeAccess: !!plan.freeAccess, joinOpen: plan.joinOpen !== false, seatLimit: String(plan.seatLimit || ''), rollFormats: (plan.rollFormats || []).join(', '), requireCollegeEmail: !!plan.requireCollegeEmail, joinUntil: plan.joinUntil ? plan.joinUntil.slice(0, 10) : '' }));
+  const [code, setCode] = useState(plan.joinCode || '');
+  const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [students, setStudents] = useState(null);
+  const [copied, setCopied] = useState('');
+  const loadStudents = useCallback(() => api.getCollegeStudents(college.id).then(r => setStudents(r.students)).catch(e => flash(e.message, 'error')), [college.id, flash]);
+  useEffect(() => { loadStudents(); }, [loadStudents]);
+  const link = code ? `${window.location.origin}/register?college=${code}` : '';
+  const copy = async (what, text) => { try { await navigator.clipboard.writeText(text); setCopied(what); setTimeout(() => setCopied(''), 1500); } catch { /* clipboard blocked */ } };
+  const save = async (e) => {
+    e.preventDefault(); setBusy(true); setErrors({});
+    try {
+      const r = await api.updateCollegePlan(college.id, { ...f, seatLimit: Number(f.seatLimit) || 0, joinUntil: f.joinUntil ? new Date(`${f.joinUntil}T23:59:59+05:30`).toISOString() : null });
+      setCode(r.college.plan.joinCode); flash('College plan saved'); onSaved();
+    } catch (err) { setErrors(err.data?.errors || { _: err.message }); } finally { setBusy(false); }
+  };
+  const newCode = async () => {
+    if (!window.confirm('Make a new join code? The old code stops working at once. Students who already joined are not affected.')) return;
+    try { const r = await api.newCollegeJoinCode(college.id); setCode(r.college.plan.joinCode); flash('New join code made'); onSaved(); } catch (err) { flash(err.message, 'error'); }
+  };
+  const remove = async (s) => {
+    if (!window.confirm(`Remove ${s.name} (${s.regNo}) from ${college.name}? Their account and courses stay, but their courses are no longer free.`)) return;
+    try { await api.removeCollegeStudent(college.id, s.email); flash('Student removed from the college'); loadStudents(); onSaved(); } catch (err) { flash(err.message, 'error'); }
+  };
+  const check = (k, label, hint) => (
+    <label className="flex items-start gap-2.5 text-sm text-slate-700"><input type="checkbox" checked={f[k]} onChange={(e) => setF(x => ({ ...x, [k]: e.target.checked }))} className="mt-0.5 w-4 h-4 accent-emerald-700" /><span><b>{label}</b>{hint && <span className="block text-[12px] text-slate-500">{hint}</span>}</span></label>
+  );
+  return (
+    <Modal title={`Free plan: ${college.name}`} onClose={onClose} wide>
+      <form onSubmit={save} className="grid sm:grid-cols-2 gap-3">
+        <div className="sm:col-span-2 rounded-2xl bg-emerald-50/60 border border-emerald-100 p-4 text-[13px] text-slate-700 leading-relaxed">
+          Students who join with this college's code study <b>one course at a time, free</b>, and get the certificate free when they pass. After a pass, their next course is free. If they fail a course (both final attempts), they pay the normal price to reopen it or start another; once they pass, the next course is free again.
+        </div>
+        <div className="sm:col-span-2 space-y-2.5">
+          {check('freeAccess', 'Free access for this college\'s students', 'Turn off when the agreement ends: students then pay normal prices.')}
+          {check('joinOpen', 'New students can join with the code')}
+          {check('requireCollegeEmail', 'Only college email addresses can join', college.domains?.length ? `Allowed: @${college.domains.join(', @')}` : 'Add the college email domain in Edit first.')}
+        </div>
+        {errors.requireCollegeEmail && <p className="sm:col-span-2 text-[12px] text-rose-600">{errors.requireCollegeEmail}</p>}
+        <Field label="Seats (0 = no limit)" error={errors.seatLimit}><input value={f.seatLimit} onChange={(e) => setF(x => ({ ...x, seatLimit: e.target.value.replace(/\D/g, '') }))} className={input} inputMode="numeric" placeholder="e.g. 600" /></Field>
+        <Field label="Last date to join (optional)" error={errors.joinUntil}><input type="date" value={f.joinUntil} onChange={(e) => setF(x => ({ ...x, joinUntil: e.target.value }))} className={input} /></Field>
+        <Field label="Roll number formats (optional): # = digit, @ = letter, * = either" error={errors.rollFormats} wide><input value={f.rollFormats} onChange={(e) => setF(x => ({ ...x, rollFormats: e.target.value.toUpperCase() }))} className={`${input} font-mono`} placeholder="e.g. 21CS###, 22CS###, ##R21A####" /></Field>
+        {errors._ && <p className="sm:col-span-2 text-[13px] text-rose-600">{errors._}</p>}
+        <div className="sm:col-span-2 flex justify-end gap-2"><button type="button" onClick={onClose} className={`${btn} bg-slate-100 text-slate-600`}>Close</button><button disabled={busy} className={`${btn} bg-emerald-700 text-white`}>{busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}Save plan</button></div>
+      </form>
+
+      {code && (
+        <div className="mt-5 rounded-2xl border border-slate-200 p-4">
+          <p className="text-[12px] font-bold text-slate-500">Join code (share it only with this college)</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xl font-black tracking-wider text-emerald-800">{code}</span>
+            <button type="button" onClick={() => copy('code', code)} className={`${btn} bg-slate-100 text-slate-700`}>{copied === 'code' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} Copy code</button>
+            <button type="button" onClick={() => copy('link', link)} className={`${btn} bg-slate-100 text-slate-700`}>{copied === 'link' ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />} Copy sign-up link</button>
+            <button type="button" onClick={newCode} className={`${btn} bg-rose-50 text-rose-600`}><RefreshCw className="w-3.5 h-3.5" /> New code</button>
+          </div>
+          <p className="mt-2 text-[12px] text-slate-500 break-all">{link}</p>
+        </div>
+      )}
+
+      <div className="mt-5">
+        <p className="font-bold text-slate-800">Students ({students?.length ?? '…'}{college.plan?.seatLimit ? ` of ${college.plan.seatLimit} seats` : ''})</p>
+        <div className="mt-2 overflow-x-auto max-h-[420px] overflow-y-auto">
+          <table className="w-full text-sm min-w-[760px]">
+            <thead><tr className="text-left text-[11px] uppercase tracking-wide text-slate-400">{['Student', 'Roll no.', 'Joined', 'Current course', 'Passed', 'Status', ''].map(h => <th key={h} className="py-2 pr-3 font-bold">{h}</th>)}</tr></thead>
+            <tbody>{students === null ? <tr><td colSpan={7} className="py-6 text-center text-slate-400">Loading…</td></tr> : students.length === 0 ? <tr><td colSpan={7} className="py-6 text-center text-slate-400">No students have joined yet.</td></tr> : students.map(s => (
+              <tr key={s.email} className="border-t border-slate-100 align-top">
+                <td className="py-2.5 pr-3"><b className="text-slate-800">{s.name}</b><span className="block text-[12px] text-slate-500">{s.email}</span></td>
+                <td className="pr-3 font-mono">{s.regNo}</td>
+                <td className="pr-3 whitespace-nowrap">{day(s.joinedAt)}</td>
+                <td className="pr-3">{s.currentCourse || '—'}</td>
+                <td className="pr-3">{s.passed.length ? s.passed.join(', ') : '—'}</td>
+                <td className="pr-3">{s.mustPay ? <Pill s="paused" /> : <Pill s="active" />}{s.failed.length > 0 && <span className="block text-[11.5px] text-rose-600 mt-1">Failed: {s.failed.join(', ')}</span>}</td>
+                <td className="pr-1"><button type="button" onClick={() => remove(s)} className="text-[12px] font-semibold text-rose-600 hover:underline">Remove</button></td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 function Colleges({ flash, reload }) {
   const [rows, setRows] = useState(null);
   const [edit, setEdit] = useState(null); // null | 'new' | college
+  const [planFor, setPlanFor] = useState(null);
   const load = useCallback(() => api.getCampusColleges().then(r => setRows(r.colleges)).catch(e => flash(e.message, 'error')), [flash]);
   useEffect(() => { load(); }, [load]);
   const toggle = async (c) => { try { await api.updateCampusCollege(c.id, { status: c.status === 'active' ? 'inactive' : 'active' }); flash(c.status === 'active' ? 'College deactivated' : 'College activated'); load(); reload(); } catch (e) { flash(e.message, 'error'); } };
@@ -113,10 +204,12 @@ function Colleges({ flash, reload }) {
               <Pill s={c.status} />
             </div>
             <div className="mt-3 grid grid-cols-4 gap-2 text-center text-[12px]">{[['Vouchers', c.stats?.campaigns], ['Live', c.stats?.live], ['Redeemed', c.stats?.redeemed], ['Students', c.stats?.students]].map(([l, v]) => <div key={l} className="rounded-xl bg-slate-50 py-2"><b className="block text-slate-800 text-base">{v ?? 0}</b>{l}</div>)}</div>
-            <div className="mt-3 flex gap-2"><button onClick={() => setEdit(c)} className={`${btn} bg-slate-100 text-slate-700`}><Pencil className="w-3.5 h-3.5" /> Edit</button><button onClick={() => toggle(c)} className={`${btn} ${c.status === 'active' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>{c.status === 'active' ? 'Deactivate' : 'Activate'}</button></div>
+            <p className="mt-3 text-[12.5px] text-slate-600">{c.plan?.freeAccess ? <><b className="text-emerald-700">Free plan on</b> · {c.planStudents || 0} student{c.planStudents === 1 ? '' : 's'}{c.plan.seatLimit ? ` of ${c.plan.seatLimit}` : ''} · code <span className="font-mono">{c.plan.joinCode}</span></> : 'Free plan off'}</p>
+            <div className="mt-3 flex flex-wrap gap-2"><button onClick={() => setPlanFor(c)} className={`${btn} bg-emerald-700 text-white`}><GraduationCap className="w-3.5 h-3.5" /> Free plan</button><button onClick={() => setEdit(c)} className={`${btn} bg-slate-100 text-slate-700`}><Pencil className="w-3.5 h-3.5" /> Edit</button><button onClick={() => toggle(c)} className={`${btn} ${c.status === 'active' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>{c.status === 'active' ? 'Deactivate' : 'Activate'}</button></div>
           </div>
         ))}
       </div>
+      {planFor && <CollegePlan college={planFor} flash={flash} onClose={() => setPlanFor(null)} onSaved={() => { load(); reload(); }} />}
       {edit && <CollegeForm college={edit === 'new' ? null : edit} flash={flash} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); reload(); }} />}
     </Card>
   );

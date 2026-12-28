@@ -245,6 +245,9 @@ function ProfileSettings({ studentUser, onSaved }) {
   const [pwMsg, setPwMsg] = useState(null);
   const [showPw, setShowPw] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [join, setJoin] = useState({ code: '', roll: studentUser.regNo || '' });
+  const [joinBusy, setJoinBusy] = useState(false);
+  const [joinMsg, setJoinMsg] = useState(null);
   const changed = form.name.trim() !== (studentUser.name || '') || form.regNo.trim().toUpperCase() !== (studentUser.regNo || '') || form.phone.trim() !== (studentUser.phone || '');
 
   const save = async (e) => {
@@ -276,6 +279,21 @@ function ProfileSettings({ studentUser, onSaved }) {
     } finally { setPwBusy(false); }
   };
 
+  const joinCollege = async (e) => {
+    e.preventDefault();
+    setJoinMsg(null);
+    if (!join.code.trim()) return setJoinMsg({ ok: false, text: 'Enter the college code your college gave you.' });
+    setJoinBusy(true);
+    try {
+      const res = await api.joinCollege({ collegeCode: join.code.trim(), regNo: join.roll.trim().toUpperCase() });
+      onSaved?.(res.learner);
+      setForm(f => ({ ...f, regNo: res.learner.regNo }));
+      setJoinMsg({ ok: true, text: res.message });
+    } catch (err) {
+      setJoinMsg({ ok: false, text: err.status ? err.message : 'Could not reach the server. Please try again.' });
+    } finally { setJoinBusy(false); }
+  };
+
   const copyId = async () => {
     try { await navigator.clipboard.writeText(studentUser.learnerId || ''); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ }
   };
@@ -301,7 +319,24 @@ function ProfileSettings({ studentUser, onSaved }) {
             <dd className="mt-1 flex items-center gap-2 text-evergreen break-all"><Mail className="w-4 h-4 text-sage shrink-0" />{studentUser.email}</dd>
             <p className="mt-1 text-[12px] text-charcoal/50">Your sign-in email cannot be changed.</p>
           </div>
+          {studentUser.college && (
+            <div>
+              <dt className="text-[12px] uppercase tracking-[0.14em] text-charcoal/50">College</dt>
+              <dd className="mt-1 text-evergreen font-semibold">{studentUser.college.name}</dd>
+              <p className="mt-1 text-[12px] text-charcoal/50">Free courses with your college plan, one at a time. Pass a course to start the next one free.</p>
+            </div>
+          )}
         </dl>
+        {!studentUser.college && (
+          <form onSubmit={joinCollege} className="mt-5 pt-5 border-t border-brand-900/10 space-y-3">
+            <p className="text-[14px] font-semibold text-charcoal">Join your college</p>
+            <p className="text-[12.5px] text-charcoal/55">If your college has a CodeLekho plan, enter its code to study for free. You can join only one college.</p>
+            <input className={field} value={join.code} onChange={e => setJoin({ ...join, code: e.target.value.toUpperCase() })} placeholder="College code, e.g. VJIT-7K2P9XQM" maxLength={20} autoComplete="off" aria-label="College code" />
+            <input className={`${field} uppercase tracking-wide`} value={join.roll} onChange={e => setJoin({ ...join, roll: e.target.value.toUpperCase() })} placeholder="Your college roll number" aria-label="College roll number" />
+            <Note m={joinMsg} />
+            <button type="submit" disabled={joinBusy} className="btn font-display !rounded-md bg-forest text-ivory hover:bg-sage px-5 py-2.5 disabled:opacity-50">{joinBusy ? 'Checking…' : 'Join college'}</button>
+          </form>
+        )}
       </div>
 
       <div className="lg:col-span-2 space-y-6">
@@ -315,8 +350,9 @@ function ProfileSettings({ studentUser, onSaved }) {
           </label>
           <div className="grid sm:grid-cols-2 gap-4">
             <label className="block">
-              <span className="text-[14px] font-semibold text-charcoal">Registration or ID number</span>
-              <input className={`${field} mt-1.5 uppercase tracking-wide`} value={form.regNo} onChange={e => setForm({ ...form, regNo: e.target.value.toUpperCase() })} />
+              <span className="text-[14px] font-semibold text-charcoal">{studentUser.college ? 'College roll number' : 'Registration or ID number'}</span>
+              <input className={`${field} mt-1.5 uppercase tracking-wide`} value={form.regNo} disabled={!!studentUser.college} onChange={e => setForm({ ...form, regNo: e.target.value.toUpperCase() })} />
+              {studentUser.college && <span className="mt-1 block text-[12px] text-charcoal/55">Linked to your college; contact us if it is wrong.</span>}
             </label>
             <label className="block">
               <span className="text-[14px] font-semibold text-charcoal">Phone number</span>

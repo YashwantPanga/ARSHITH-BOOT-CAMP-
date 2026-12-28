@@ -1,6 +1,7 @@
 import express from 'express';
 import { getDb, saveDb, readDb } from '../db.js';
-import { priceFor } from '../lib/enrollment.js';
+import { priceFor, enrolmentState } from '../lib/enrollment.js';
+import * as Plan from '../lib/collegePlan.js';
 import { interviewPrice } from '../lib/interviewAccess.js';
 import * as C from '../lib/campus.js';
 
@@ -38,7 +39,7 @@ router.get('/admin/campus/overview', (req, res) => {
 router.get('/admin/campus/colleges', (req, res) => {
   const db = readDb();
   const stats = C.analytics(db).byCollege;
-  res.json({ success: true, colleges: (db.colleges || []).map(c => ({ ...c, stats: stats.find(s => s.id === c.id) })) });
+  res.json({ success: true, colleges: (db.colleges || []).map(c => ({ ...c, stats: stats.find(s => s.id === c.id), planStudents: Plan.collegeStudents(db, c.id).length })) });
 });
 
 router.post('/admin/campus/colleges', (req, res) => {
@@ -55,6 +56,52 @@ router.put('/admin/campus/colleges/:id', (req, res) => {
   if (!r.ok) return fail(res, r);
   saveDb(db);
   res.json({ success: true, college: r.college });
+});
+
+/* ---- College Plan: free access for a college's students (rules in lib/collegePlan.js) ---- */
+
+router.put('/admin/campus/colleges/:id/plan', (req, res) => {
+  const db = getDb();
+  const r = Plan.updatePlan(db, req.params.id, req.body || {}, adminName(req));
+  if (!r.ok) return fail(res, r);
+  saveDb(db);
+  res.json({ success: true, college: r.college });
+});
+
+router.post('/admin/campus/colleges/:id/plan/new-code', (req, res) => {
+  const db = getDb();
+  const r = Plan.regenerateJoinCode(db, req.params.id, adminName(req));
+  if (!r.ok) return fail(res, r);
+  saveDb(db);
+  res.json({ success: true, college: r.college });
+});
+
+router.get('/admin/campus/colleges/:id/students', (req, res) => {
+  const db = readDb();
+  const college = (db.colleges || []).find(c => c.id === req.params.id);
+  if (!college) return res.status(404).json({ success: false, message: 'College not found.' });
+  const title = (id) => (db.courses || []).find(c => c.id === id)?.title || id;
+  const students = Plan.collegeStudents(db, college.id).map(l => {
+    const st = enrolmentState(db, l.email);
+    return {
+      email: l.email, name: l.name, regNo: l.regNo, phone: l.phone, learnerId: l.learnerId, joinedAt: l.collegeJoinedAt || null,
+      currentCourse: st.college?.activeCourseId ? title(st.college.activeCourseId) : null,
+      passed: st.passedCourseIds.map(title),
+      failed: Object.entries(st.courses).filter(([, v]) => v === 'failed').map(([k]) => title(k)),
+      mustPay: !!st.college?.mustPay
+    };
+  }).sort((a, b) => String(b.joinedAt).localeCompare(String(a.joinedAt)));
+  res.json({ success: true, students });
+});
+
+router.delete('/admin/campus/colleges/:id/students/:email', (req, res) => {
+  const db = getDb();
+  const learner = db.learners?.[String(req.params.email || '').toLowerCase()];
+  if (!learner || learner.collegeId !== req.params.id) return res.status(404).json({ success: false, message: 'This student is not in this college.' });
+  const r = Plan.removeFromCollege(db, learner.email, adminName(req));
+  if (!r.ok) return fail(res, r);
+  saveDb(db);
+  res.json({ success: true });
 });
 
 router.get('/admin/campus/campaigns', (req, res) => {

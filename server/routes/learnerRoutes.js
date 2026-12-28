@@ -11,6 +11,7 @@ import { KNOWN_DEFAULT_PASSWORDS } from './authRoutes.js';
 import { sendMail, devCodesAllowed, smtpConfigured } from '../lib/mailer.js';
 import { verificationEmail, resetEmail, passwordChangedEmail } from '../lib/emailTemplates.js';
 import { publicBase, isEmailSafeUrl } from '../lib/publicUrl.js';
+import { checkJoin, joinCollege } from '../lib/collegePlan.js';
 
 // Learner accounts live on the server (previously they were only in the browser's localStorage,
 // with plain-text passwords, so a learner could not sign in from another device).
@@ -34,8 +35,12 @@ function makeLearnerId(db) {
   }
 }
 
+/** Registration numbers are unique among non-college accounts, and inside each college. */
+const regNoTaken = (db, regNo, collegeId, exceptEmail = '') => Object.values(db.learners || {}).some(l => l.email !== exceptEmail && l.regNo === regNo && (l.collegeId || '') === (collegeId || ''));
+
 function publicLearner(db, l) {
   const enrolled = enrolledCourseIds(db, l.email);
+  const college = l.collegeId ? (db.colleges || []).find(c => c.id === l.collegeId) : null;
   return {
     learnerId: l.learnerId,
     name: l.name,
@@ -44,6 +49,7 @@ function publicLearner(db, l) {
     phone: l.phone,
     createdAt: l.createdAt,
     enrolledCourseIds: enrolled,
+    college: college ? { id: college.id, name: college.name, joinedAt: l.collegeJoinedAt || null } : null,
     // the name is printed on certificates, so it cannot be edited once one exists
     nameLocked: (db.certificates || []).some(c => normEmail(c.userId) === l.email && c.status !== 'revoked')
   };
@@ -120,7 +126,14 @@ router.post('/learners/register', async (req, res) => {
   const db = getDb();
   if (!db.learners) db.learners = {};
   if (db.learners[email]) return res.status(409).json({ success: false, field: 'email', message: 'An account with this email already exists. Please log in instead.' });
-  if (Object.values(db.learners).some(l => l.regNo === regNo)) {
+  // College plan: a valid college code links the new account to that college (roll number = regNo)
+  let college = null;
+  if (String(req.body.collegeCode || '').trim()) {
+    const j = checkJoin(db, { code: req.body.collegeCode, email, roll: regNo, ip: req.ip || '' });
+    if (!j.ok) { saveDb(db); return res.status(j.status).json({ success: false, field: j.field, message: j.message }); }
+    college = j.college;
+  }
+  if (!college && regNoTaken(db, regNo, '')) {
     return res.status(409).json({ success: false, field: 'regNo', message: 'This registration / ID number is already used by another account. Please choose a different one - for example add your initials.' });
   }
 
@@ -134,6 +147,7 @@ router.post('/learners/register', async (req, res) => {
     createdAt: new Date().toISOString()
   };
   db.learners[email] = learner;
+  if (college) joinCollege(db, email, college, regNo);
   // No email code at sign-up: the account is ready at once (codes are only used for password resets).
 
   // Mirror into the admin "students" list so registrations show up in the admin portal.
@@ -151,7 +165,8 @@ router.post('/learners/register', async (req, res) => {
       joinDate: learner.createdAt.slice(0, 10),
       lastActivity: learner.createdAt,
       enrolledCourses: enrolledCourseIds(db, email),
-      progressMap: {}
+      progressMap: {},
+      ...(college ? { collegeId: college.id, college: college.name } : {})
     });
   }
   // Refer & Earn: the code from a referral link (or typed in) links this account to its referrer
@@ -324,7 +339,10 @@ router.put('/learners/me', (req, res) => {
   if (name.length < 2) return res.status(400).json({ success: false, field: 'name', message: 'Please enter your full name.' });
   if (!/^[A-Z0-9-]{4,20}$/.test(regNo)) return res.status(400).json({ success: false, field: 'regNo', message: 'Registration / ID number must be 4-20 letters or digits (for example 21CS045 or EMP1024).' });
   if (phone.replace(/\D/g, '').length < 10) return res.status(400).json({ success: false, field: 'phone', message: 'Please enter a valid phone number (at least 10 digits).' });
-  if (regNo !== learner.regNo && Object.values(db.learners).some(l => l.email !== email && l.regNo === regNo)) {
+  if (regNo !== learner.regNo && learner.collegeId) {
+    return res.status(409).json({ success: false, field: 'regNo', message: 'Your roll number is linked to your college, so it cannot be changed here. Contact us if it is wrong.' });
+  }
+  if (regNo !== learner.regNo && regNoTaken(db, regNo, learner.collegeId, email)) {
     return res.status(409).json({ success: false, field: 'regNo', message: 'This registration / ID number is already used by another account. Please choose a different one - for example add your initials.' });
   }
   const hasCertificate = (db.certificates || []).some(c => normEmail(c.userId) === email && c.status !== 'revoked');
@@ -337,6 +355,22 @@ router.put('/learners/me', (req, res) => {
   if (student) Object.assign(student, { name, regNo, phone });
   saveDb(db);
   res.json({ success: true, message: 'Your profile has been updated.', learner: { ...publicLearner(db, learner), nameLocked: hasCertificate } });
+});
+
+// Join a college later, from the profile page, with the college code and the college roll number.
+router.post('/learners/me/college', (req, res) => {
+  const email = learnerFromRequest(req);
+  if (!email) return res.status(401).json({ success: false, code: 'LEARNER_AUTH_REQUIRED', message: 'Please sign in again.' });
+  const db = getDb();
+  const learner = db.learners?.[email];
+  if (!learner) return res.status(401).json({ success: false, code: 'LEARNER_AUTH_REQUIRED', message: 'Please sign in again.' });
+  const roll = normReg(req.body.regNo || learner.regNo);
+  if (!/^[A-Z0-9-]{4,20}$/.test(roll)) return res.status(400).json({ success: false, field: 'regNo', message: 'Your roll number must be 4-20 letters or digits.' });
+  const j = checkJoin(db, { code: req.body.collegeCode, email, roll, ip: req.ip || '', currentEmail: email });
+  if (!j.ok) { saveDb(db); return res.status(j.status).json({ success: false, field: j.field, message: j.message }); }
+  joinCollege(db, email, j.college, roll);
+  saveDb(db);
+  res.json({ success: true, message: `You have joined ${j.college.name}. Your courses are now free under your college plan, one course at a time.`, learner: publicLearner(db, learner) });
 });
 
 router.post('/learners/change-password', (req, res) => {

@@ -15,14 +15,17 @@ export default function AuthPage({ asModal = false, mode = 'login', onSwitchMode
   const urlRef = (() => { try { return (new URLSearchParams(window.location.search).get('ref') || '').trim().toUpperCase().slice(0, 16); } catch { return ''; } })();
   const remembered = storedReferral();
   const fromLink = urlRef ? (remembered?.code === urlRef ? remembered : { code: urlRef, referrerName: '' }) : remembered;
-  const [form, setForm] = useState({ name: '', regNo: '', phone: '', email: '', password: '', confirm: '', referral: fromLink?.code || '' });
+  // a college link (/register?college=VJIT-7K2P9XQM) fills in the college code
+  const urlCollege = (() => { try { return (new URLSearchParams(window.location.search).get('college') || '').trim().toUpperCase().slice(0, 20); } catch { return ''; } })();
+  const [form, setForm] = useState({ name: '', regNo: '', phone: '', email: '', password: '', confirm: '', referral: fromLink?.code || '', collegeCode: urlCollege });
+  const collegeMode = isSignup && !!form.collegeCode.trim();
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => { setError(''); }, [mode]);
 
   const set = (key) => (e) => {
-    const v = key === 'regNo' || key === 'referral' ? e.target.value.toUpperCase() : e.target.value;
+    const v = key === 'regNo' || key === 'referral' || key === 'collegeCode' ? e.target.value.toUpperCase() : e.target.value;
     setForm(f => ({ ...f, [key]: v }));
     setError('');
   };
@@ -52,7 +55,8 @@ export default function AuthPage({ asModal = false, mode = 'login', onSwitchMode
     try {
       if (isSignup) {
         const referralCode = form.referral.trim();
-        const res = await api.learnerRegister({ name, regNo, phone, email, password: form.password, ...(referralCode ? { referralCode, referralSource: fromLink?.code === referralCode ? 'link' : 'code' } : {}) });
+        const collegeCode = form.collegeCode.trim();
+        const res = await api.learnerRegister({ name, regNo, phone, email, password: form.password, ...(collegeCode ? { collegeCode } : {}), ...(referralCode ? { referralCode, referralSource: fromLink?.code === referralCode ? 'link' : 'code' } : {}) });
         // The new account is signed in straight away (no email code at sign-up).
         onSuccess({ ...res.learner, token: res.token });
         return;
@@ -113,8 +117,10 @@ export default function AuthPage({ asModal = false, mode = 'login', onSwitchMode
           </Field>
           <Field
             id="auth-reg"
-            label={isSignup ? 'Reg. or ID number' : 'Registration or ID number'}
-            hint={isSignup
+            label={collegeMode ? 'College roll number' : isSignup ? 'Reg. or ID number' : 'Registration or ID number'}
+            hint={collegeMode
+              ? 'As on your college ID card · needed to log in'
+              : isSignup
               ? 'Roll no. or any ID · needed to log in'
               : 'The registration or ID number you entered when you signed up.'}
           >
@@ -143,6 +149,13 @@ export default function AuthPage({ asModal = false, mode = 'login', onSwitchMode
             <Field id="auth-confirm" label="Confirm password">
               <input id="auth-confirm" className="auth-input" type={showPw ? 'text' : 'password'} autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
             </Field>
+          )}
+          {isSignup && (
+            <div className="col-span-2">
+              <label className="block text-[13.5px] font-bold text-charcoal mb-1" htmlFor="college-code">College code <span className="font-normal text-charcoal/50">(only if your college gave you one)</span></label>
+              <input id="college-code" className="auth-input font-mono tracking-wider" value={form.collegeCode} onChange={set('collegeCode')} maxLength={20} placeholder="e.g. VJIT-7K2P9XQM" autoComplete="off" />
+              {collegeMode && <span className="block mt-1.5 text-[12.5px] leading-snug text-forest">Your courses will be free with your college plan, one course at a time.</span>}
+            </div>
           )}
           {isSignup && (
             <div className="col-span-2">

@@ -127,7 +127,11 @@ export const api = {
   updateCampusCampaign: (id, body) => staffRequest(`/admin/campus/campaigns/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) }),
   newCampusCode: (id) => staffRequest(`/admin/campus/campaigns/${encodeURIComponent(id)}/new-code`, { method: 'POST' }),
   getCampusRedemptions: () => staffRequest('/admin/campus/redemptions'),
-  getCampusAudit: () => staffRequest('/admin/campus/audit')
+  getCampusAudit: () => staffRequest('/admin/campus/audit'),
+  updateCollegePlan: (id, body) => staffRequest(`/admin/campus/colleges/${encodeURIComponent(id)}/plan`, { method: 'PUT', body: JSON.stringify(body) }),
+  newCollegeJoinCode: (id) => staffRequest(`/admin/campus/colleges/${encodeURIComponent(id)}/plan/new-code`, { method: 'POST' }),
+  getCollegeStudents: (id) => staffRequest(`/admin/campus/colleges/${encodeURIComponent(id)}/students`),
+  removeCollegeStudent: (id, email) => staffRequest(`/admin/campus/colleges/${encodeURIComponent(id)}/students/${encodeURIComponent(email)}`, { method: 'DELETE' })
 };
 
 /** Ends the session on the server and forgets it here. */

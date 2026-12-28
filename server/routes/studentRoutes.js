@@ -1,6 +1,6 @@
 import express from 'express';
 import { enrolledCourseIds } from '../lib/enrolledCourses.js';
-import { enrolmentState, enrol, priceFor } from '../lib/enrollment.js';
+import { enrolmentState, enrol, priceFor, collegeGate } from '../lib/enrollment.js';
 import { getDb, saveDb, logActivity } from '../db.js';
 import { inCurrentRun } from './quizRoutes.js';
 import { verifyAdminToken } from '../middleware/auth.js';
@@ -379,6 +379,14 @@ router.post('/enrollment', (req, res) => {
   if (state.passedCourseIds.includes(courseId)) {
     return res.status(409).json({ success: false, message: 'You have already passed this course. Your certificate is in your dashboard.' });
   }
+  // College plan: one course at a time, free while the learner keeps passing
+  const gate = collegeGate(db, userId, courseId);
+  if (gate?.free) {
+    enrol(db, userId, courseId, { paid: false, by: 'college' });
+    saveDb(db);
+    return res.json({ success: true, ...enrolmentState(db, userId) });
+  }
+  if (gate) return res.status(gate.status).json({ ...gate.body, paymentsEnabled: state.paymentsEnabled });
   const price = priceFor(courseId);
   if (price > 0) {
     return res.status(402).json({

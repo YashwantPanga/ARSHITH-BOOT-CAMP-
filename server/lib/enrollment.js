@@ -8,6 +8,7 @@
 import { finalAttemptsTotal, MAX_FINAL_ATTEMPTS, getPassedFinalAttempt } from '../routes/quizRoutes.js';
 import { enrolmentRecord, enrolledCourseIds } from './enrolledCourses.js';
 import { cashfreeConfigured } from './cashfree.js';
+import { collegeAccess, finishFirstMessage, mustPayMessage } from './collegePlan.js';
 
 export const DEFAULT_COURSE_PRICE = 299;
 export const COURSE_PRICES = { 'data-science-ai': 399 };
@@ -53,8 +54,35 @@ export function enrolmentState(db, email) {
     paymentsEnabled: paidCourses() && cashfreeConfigured(),
     free: !paidCourses(),
     passedCourseIds: ids.filter(id => courses[id] === 'passed'),
+    college: collegeState(db, email),
     history: history.map(h => ({ courseId: h.courseId, outcome: h.outcome, enrolledAt: h.enrolledAt, closedAt: h.closedAt, paid: !!h.paid }))
   };
+}
+
+/** College plan state for the site (null when the learner is not on an active college plan). */
+export function collegeState(db, email) {
+  return collegeAccess(db, email, { courseStatus, paid: paidCourses() });
+}
+
+/**
+ * College plan rule for starting (or reopening) a course. Returns null when the plan does not apply,
+ * { free: true } when the course starts free, or { status, body } when it may not start this way.
+ * `forPayment` is true when the learner is about to pay for it.
+ */
+export function collegeGate(db, email, courseId, { forPayment = false } = {}) {
+  const ca = collegeState(db, email);
+  if (!ca) return null;
+  const title = (id) => (db.courses || []).find(c => c.id === id)?.title;
+  if (ca.activeCourseId && ca.activeCourseId !== courseId) {
+    return { status: 409, body: { success: false, code: 'FINISH_CURRENT', courseId: ca.activeCourseId, message: finishFirstMessage(title(ca.activeCourseId)) } };
+  }
+  if (!ca.mustPay) {
+    return forPayment
+      ? { status: 409, body: { success: false, code: 'COLLEGE_FREE', message: `This course is free for you with the ${ca.college.name} plan. Enrol without paying.` } }
+      : { free: true };
+  }
+  if (forPayment) return null; // free access is paused: the normal payment goes ahead
+  return { status: 402, body: { success: false, code: 'PAYMENT_REQUIRED', price: priceFor(courseId), college: true, message: mustPayMessage(title(ca.failedCourseId), priceFor(courseId)) } };
 }
 
 /** Adds courseId to the learner's courses, or restarts a failed one: fresh final attempts, and its

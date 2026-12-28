@@ -1,6 +1,6 @@
 import express from 'express';
 import { getDb, saveDb, logActivity } from '../db.js';
-import { enrolmentState, enrol, priceFor } from '../lib/enrollment.js';
+import { enrolmentState, enrol, priceFor, collegeGate } from '../lib/enrollment.js';
 import { cashfreeConfigured, cashfreeMode, createOrder, getOrder, successfulPayment, newOrderId, webhookSignatureValid } from '../lib/cashfree.js';
 import { interviewPrice, interviewPaid, grantInterview } from '../lib/interviewAccess.js';
 import { interviewUnlockedByCertificates } from './interviewRoutes.js';
@@ -67,6 +67,8 @@ function itemFor(db, email, body) {
   const state = enrolmentState(db, email);
   if (state.courses[course.id] === 'active') return { status: 409, body: { success: false, code: 'ALREADY_ENROLLED', message: 'This course is already unlocked for you.' } };
   if (state.passedCourseIds.includes(course.id)) return { status: 409, body: { success: false, message: 'You have already passed this course. Your certificate is in your dashboard.' } };
+  const gate = collegeGate(db, email, course.id, { forPayment: true });
+  if (gate) return { status: gate.status, body: gate.body };
   const price = priceFor(course.id);
   if (!(price > 0)) return { status: 409, body: { success: false, code: 'FREE_COURSE', message: 'This course is free - enrol without paying.' } };
   return { item: { kind: 'course', courseId: course.id, title: course.title, price, back: '/dashboard' } };

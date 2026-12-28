@@ -141,8 +141,12 @@ function AppShell() {
     canEnrollNew: true,
     enrolledIds: adminReader ? courses.map(c => c.id) : enrolledIds.filter(id => !closedIds.includes(id)),
     admin: adminReader,
-    allFree: enrollState?.free === true // every course free (PAID_COURSES=off)
+    allFree: enrollState?.free === true, // every course free (PAID_COURSES=off)
+    // college plan: { college: { name }, activeCourseId, mustPay } (free courses, one at a time)
+    college: enrollState?.college || null
   }), [studentUser, enrollState, enrolledIds, closedIds, adminReader, courses]);
+  // a college student whose free access is not paused sees every course as free
+  const collegeFree = !!enrollState?.college && !enrollState.college.mustPay;
 
   const saveUser = useCallback((u) => {
     setStudentUser(u);
@@ -167,7 +171,7 @@ function AppShell() {
     })();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [studentUser?.email]);
+  }, [studentUser?.email, studentUser?.college?.id]); // joining a college changes what courses cost
 
   // Learner sessions are server-signed. Sessions created before that (no token) or expired ones
   // must sign in again; the API raises 'arb:learner-session-expired' on a 401 from a protected route.
@@ -225,7 +229,7 @@ function AppShell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, enrolledKey, refreshProgress]);
 
-  const decoratedCourses = useMemo(() => courses.map(c => {
+  const decoratedCourses = useMemo(() => courses.map(c => (collegeFree ? { ...c, price: 0, collegeFree: true } : c)).map(c => {
     const p = progressByCourse[c.id];
     const passed = new Set(p?.passedModuleIds || []);
     const modules = (c.modules || []).map(m => ({ ...m, completed: passed.has(m.id), quizScore: p?.moduleScores?.[m.id] }));
@@ -236,7 +240,7 @@ function AppShell() {
       progress: Math.round((passed.size / total) * 100),
       learnerProgress: p || null
     };
-  }), [courses, progressByCourse]);
+  }), [courses, progressByCourse, collegeFree]);
 
   const findCourse = (id) => decoratedCourses.find(c => c.id === id || c.slug === id) || null;
 
@@ -260,6 +264,17 @@ function AppShell() {
       navigate(paths.learn(courseId));
       return;
     }
+    // college plan: one course at a time; free unless the free access is paused after a failed course
+    const college = enrollState?.college;
+    if (college && college.activeCourseId && college.activeCourseId !== courseId) {
+      const current = courses.find(c => c.id === college.activeCourseId);
+      toast(`Finish ${current?.title || 'your current course'} first. With your college plan you study one course at a time, and your next course is free once you pass.`, 'info', 6500);
+      return;
+    }
+    if (college && !college.mustPay && !retake) {
+      setEnrollTarget(course || { id: courseId, title: courseId });
+      return;
+    }
     const price = Number(course?.price) || 0;
     if (retake && !price) {
       restartCourse(courseId);
@@ -270,7 +285,7 @@ function AppShell() {
       return;
     }
     setEnrollTarget(course || { id: courseId, title: courseId });
-  }, [studentUser, adminUser, enrolledIds, closedIds, courses, navigate, toast]);
+  }, [studentUser, adminUser, enrolledIds, closedIds, courses, navigate, toast, enrollState]);
 
   const confirmEnroll = async () => {
     if (!enrollTarget || !studentUser) return;
@@ -741,7 +756,7 @@ function AppShell() {
         title={`Enroll in ${enrollTarget?.title || 'this course'}?`}
         message={
           <>
-            <p>Finish all the modules, pass the final assessment and get your certificate. If you fail the final twice, you can start the course again.</p>
+            <p>{enrollState?.college ? `Free with your ${enrollState.college.college?.name || 'college'} plan. Finish all the modules and pass the final to get your certificate; then your next course is free. You get two final attempts: if you fail both, reopening a course costs the normal price.` : 'Finish all the modules, pass the final assessment and get your certificate. If you fail the final twice, you can start the course again.'}</p>
           </>
         }
         confirmLabel="Yes, enroll me"
