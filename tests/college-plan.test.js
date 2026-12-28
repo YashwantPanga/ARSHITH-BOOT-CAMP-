@@ -253,3 +253,42 @@ describe('admin sees and manages a college\'s students', () => {
     expect(r.status).toBe(402);
   });
 });
+
+describe('activate and deactivate take effect at once', () => {
+  const join = (email, roll) => register({ email, regNo: roll, collegeCode: mlrit.plan.joinCode });
+  const list = async () => (await request(app).get('/api/admin/campus/colleges').set(admin)).body.colleges.find(c => c.id === mlrit.id);
+
+  it('an inactive college refuses its code, and the admin list says why', async () => {
+    const db = db$.getDb(); delete db.collegeJoinFails; db$.saveDb(db); // the guessing test above blocked this address
+    await request(app).put(`/api/admin/campus/colleges/${mlrit.id}/plan`).set(admin).send({ freeAccess: true });
+    await request(app).put(`/api/admin/campus/colleges/${mlrit.id}`).set(admin).send({ status: 'inactive' });
+    const r = await join('off1@cp.test', 'MLR001');
+    expect(r.status).toBe(403);
+    expect(r.body.message).toMatch(/not active/);
+    const c = await list();
+    expect(c.joinState.join).toBe(false);
+    expect(c.joinState.fix).toBe('activate');
+  });
+
+  it('pressing Activate lets the same student sign up straight away', async () => {
+    const a = await request(app).put(`/api/admin/campus/colleges/${mlrit.id}`).set(admin).send({ status: 'active' });
+    expect(a.body.college.joinState.join).toBe(true);
+    const r = await join('off1@cp.test', 'MLR001');
+    expect(r.status).toBe(201);
+  });
+
+  it('saving the plan with Free access ticked turns an inactive college on', async () => {
+    await request(app).put(`/api/admin/campus/colleges/${mlrit.id}`).set(admin).send({ status: 'inactive' });
+    const s = await request(app).put(`/api/admin/campus/colleges/${mlrit.id}/plan`).set(admin).send({ freeAccess: true });
+    expect(s.body.activated).toBe(true);
+    expect(s.body.college.status).toBe('active');
+    expect(s.body.college.joinState.join).toBe(true);
+    expect((await join('off2@cp.test', 'MLR002')).status).toBe(201);
+  });
+
+  it('Deactivate blocks new sign-ups at once', async () => {
+    const d = await request(app).put(`/api/admin/campus/colleges/${mlrit.id}`).set(admin).send({ status: 'inactive' });
+    expect(d.body.college.joinState.join).toBe(false);
+    expect((await join('off3@cp.test', 'MLR003')).status).toBe(403);
+  });
+});

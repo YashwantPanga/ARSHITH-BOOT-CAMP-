@@ -86,8 +86,12 @@ export function updatePlan(db, collegeId, input, actor, now = Date.now()) {
   if (r.plan.requireCollegeEmail && !(college.domains || []).length) return { ok: false, errors: { requireCollegeEmail: 'Add the college email domain (for example abc.edu.in) to the college first.' } };
   const before = college.plan?.freeAccess;
   college.plan = { ...(college.plan || {}), ...r.plan, joinCode: college.plan?.joinCode || newJoinCode(db, college), oldJoinCodes: college.plan?.oldJoinCodes || [], updatedAt: new Date(now).toISOString() };
+  // ticking Free access and saving means "let the students in": an inactive college is turned on too
+  const activated = college.plan.freeAccess && college.status !== 'active';
+  if (activated) { college.status = 'active'; college.updatedAt = new Date(now).toISOString(); }
   audit(db, actor, 'college.plan', collegeId, before !== college.plan.freeAccess ? `free access ${college.plan.freeAccess ? 'on' : 'off'}` : 'plan settings updated', now);
-  return { ok: true, college };
+  if (activated) audit(db, actor, 'college.update', collegeId, 'status inactive -> active (free plan saved)', now);
+  return { ok: true, college, activated };
 }
 
 /** Replaces the join code (for example after it leaked). Students who already joined are not affected. */
@@ -103,6 +107,23 @@ export function regenerateJoinCode(db, collegeId, actor, now = Date.now()) {
 }
 
 export const collegeStudents = (db, collegeId) => Object.values(db.learners || {}).filter(l => l.collegeId === collegeId);
+
+/**
+ * Can new students join with this college's code right now, and are courses free? Uses the same
+ * rules as checkJoin and collegeAccess, so the admin panel shows exactly what students will get.
+ * Returns { join: bool, free: bool, fix: 'activate' | 'plan' | null, message }.
+ */
+export function joinState(db, college, now = Date.now()) {
+  const p = college?.plan || {};
+  const off = (message, fix, free = false) => ({ join: false, free, fix, message });
+  if (!p.joinCode) return off('Free plan is not set up. Open Free plan, tick Free access and save.', 'plan');
+  if (college.status !== 'active') return off('College is inactive, so students cannot join and courses are not free. Press Activate.', 'activate');
+  if (!p.freeAccess) return off('Free access is off. Open Free plan, tick Free access and save.', 'plan');
+  if (!p.joinOpen) return off('Joining is closed. Students who joined still study free.', 'plan', true);
+  if (p.joinUntil && now > new Date(p.joinUntil).getTime()) return off('The last date to join has passed. Students who joined still study free.', 'plan', true);
+  if (p.seatLimit && collegeStudents(db, college.id).length >= p.seatLimit) return off('All seats are taken. Students who joined still study free.', 'plan', true);
+  return { join: true, free: true, fix: null, message: 'Students can join now with the code.' };
+}
 
 /* ---------------------------------------------------------------- joining */
 

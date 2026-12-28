@@ -100,7 +100,19 @@ function CollegeForm({ college, onSaved, onClose, flash }) {
  * Free access for a college's students: the join code they sign up with, the joining limits, and the
  * list of students who joined. Rules (one course at a time, pay after a failed course) are on the server.
  */
-function CollegePlan({ college, onClose, onSaved, flash }) {
+/** One line that says whether students can join right now, and what to press if not. */
+function JoinStatus({ state, onActivate, busy }) {
+  if (!state) return null;
+  const tone = state.join ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : state.free ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-rose-50 border-rose-200 text-rose-700';
+  return (
+    <div className={`rounded-xl border px-3 py-2 text-[12.5px] font-semibold flex flex-wrap items-center gap-2 ${tone}`}>
+      <span className="flex-1 min-w-[180px]">{state.message}</span>
+      {state.fix === 'activate' && onActivate && <button type="button" disabled={busy} onClick={onActivate} className={`${btn} bg-emerald-700 text-white`}>{busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}Activate</button>}
+    </div>
+  );
+}
+
+function CollegePlan({ college, onClose, onSaved, onActivate, activating, flash }) {
   const plan = college.plan || {};
   const [f, setF] = useState(() => ({ freeAccess: !!plan.freeAccess, joinOpen: plan.joinOpen !== false, seatLimit: String(plan.seatLimit || ''), rollFormats: (plan.rollFormats || []).join(', '), requireCollegeEmail: !!plan.requireCollegeEmail, joinUntil: plan.joinUntil ? plan.joinUntil.slice(0, 10) : '' }));
   const [code, setCode] = useState(plan.joinCode || '');
@@ -116,7 +128,7 @@ function CollegePlan({ college, onClose, onSaved, flash }) {
     e.preventDefault(); setBusy(true); setErrors({});
     try {
       const r = await api.updateCollegePlan(college.id, { ...f, seatLimit: Number(f.seatLimit) || 0, joinUntil: f.joinUntil ? new Date(`${f.joinUntil}T23:59:59+05:30`).toISOString() : null });
-      setCode(r.college.plan.joinCode); flash('College plan saved'); onSaved();
+      setCode(r.college.plan.joinCode); flash(r.activated ? 'College plan saved. The college is active again, so students can join now.' : 'College plan saved'); onSaved(r.college);
     } catch (err) { setErrors(err.data?.errors || { _: err.message }); } finally { setBusy(false); }
   };
   const newCode = async () => {
@@ -133,6 +145,7 @@ function CollegePlan({ college, onClose, onSaved, flash }) {
   return (
     <Modal title={`Free plan: ${college.name}`} onClose={onClose} wide>
       <form onSubmit={save} className="grid sm:grid-cols-2 gap-3">
+        <div className="sm:col-span-2"><JoinStatus state={college.joinState} onActivate={() => onActivate(college)} busy={activating} /></div>
         <div className="sm:col-span-2 rounded-2xl bg-emerald-50/60 border border-emerald-100 p-4 text-[13px] text-slate-700 leading-relaxed">
           Students who join with this college's code study <b>one course at a time, free</b>, and get the certificate free when they pass. After a pass, their next course is free. If they fail a course (both final attempts), they pay the normal price to reopen it or start another; once they pass, the next course is free again.
         </div>
@@ -188,10 +201,26 @@ function CollegePlan({ college, onClose, onSaved, flash }) {
 function Colleges({ flash, reload }) {
   const [rows, setRows] = useState(null);
   const [edit, setEdit] = useState(null); // null | 'new' | college
-  const [planFor, setPlanFor] = useState(null);
+  const [planId, setPlanId] = useState(null);
+  const [busyId, setBusyId] = useState(null);
   const load = useCallback(() => api.getCampusColleges().then(r => setRows(r.colleges)).catch(e => flash(e.message, 'error')), [flash]);
   useEffect(() => { load(); }, [load]);
-  const toggle = async (c) => { try { await api.updateCampusCollege(c.id, { status: c.status === 'active' ? 'inactive' : 'active' }); flash(c.status === 'active' ? 'College deactivated' : 'College activated'); load(); reload(); } catch (e) { flash(e.message, 'error'); } };
+  // keep the list current without a page refresh (another admin tab, or students joining)
+  useEffect(() => {
+    const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 8000);
+    const onShow = () => { if (document.visibilityState === 'visible') load(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onShow); };
+  }, [load]);
+  // put the server's answer into the list at once, then reload the counts
+  const patch = (college) => { if (college) setRows(list => (list || []).map(x => (x.id === college.id ? { ...x, ...college } : x))); load(); reload(); };
+  const setStatus = async (c, status) => {
+    if (status === 'inactive' && !window.confirm(`Deactivate ${c.name}? New students cannot join and its students' courses stop being free until you activate it again.`)) return;
+    setBusyId(c.id);
+    try { const r = await api.updateCampusCollege(c.id, { status }); patch(r.college); flash(status === 'active' ? 'College activated. Students can use the code now.' : 'College deactivated'); }
+    catch (e) { flash(e.message, 'error'); } finally { setBusyId(null); }
+  };
+  const planFor = planId && (rows || []).find(x => x.id === planId);
   return (
     <Card>
       <div className="flex items-center justify-between gap-3"><p className="font-bold text-slate-800">Partner colleges</p><button onClick={() => setEdit('new')} className={`${btn} bg-emerald-700 text-white`}><Plus className="w-4 h-4" /> Add college</button></div>
@@ -204,13 +233,14 @@ function Colleges({ flash, reload }) {
               <Pill s={c.status} />
             </div>
             <div className="mt-3 grid grid-cols-4 gap-2 text-center text-[12px]">{[['Vouchers', c.stats?.campaigns], ['Live', c.stats?.live], ['Redeemed', c.stats?.redeemed], ['Students', c.stats?.students]].map(([l, v]) => <div key={l} className="rounded-xl bg-slate-50 py-2"><b className="block text-slate-800 text-base">{v ?? 0}</b>{l}</div>)}</div>
-            <p className="mt-3 text-[12.5px] text-slate-600">{c.plan?.freeAccess ? <><b className="text-emerald-700">Free plan on</b> · {c.planStudents || 0} student{c.planStudents === 1 ? '' : 's'}{c.plan.seatLimit ? ` of ${c.plan.seatLimit}` : ''} · code <span className="font-mono">{c.plan.joinCode}</span></> : 'Free plan off'}</p>
-            <div className="mt-3 flex flex-wrap gap-2"><button onClick={() => setPlanFor(c)} className={`${btn} bg-emerald-700 text-white`}><GraduationCap className="w-3.5 h-3.5" /> Free plan</button><button onClick={() => setEdit(c)} className={`${btn} bg-slate-100 text-slate-700`}><Pencil className="w-3.5 h-3.5" /> Edit</button><button onClick={() => toggle(c)} className={`${btn} ${c.status === 'active' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>{c.status === 'active' ? 'Deactivate' : 'Activate'}</button></div>
+            {c.plan?.joinCode && <p className="mt-3 text-[12.5px] text-slate-600">{c.planStudents || 0} student{c.planStudents === 1 ? '' : 's'}{c.plan.seatLimit ? ` of ${c.plan.seatLimit}` : ''} · code <span className="font-mono">{c.plan.joinCode}</span></p>}
+            <div className="mt-2"><JoinStatus state={c.joinState} /></div>
+            <div className="mt-3 flex flex-wrap gap-2"><button onClick={() => setPlanId(c.id)} className={`${btn} bg-emerald-700 text-white`}><GraduationCap className="w-3.5 h-3.5" /> Free plan</button><button onClick={() => setEdit(c)} className={`${btn} bg-slate-100 text-slate-700`}><Pencil className="w-3.5 h-3.5" /> Edit</button><button disabled={busyId === c.id} onClick={() => setStatus(c, c.status === 'active' ? 'inactive' : 'active')} className={`${btn} ${c.status === 'active' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>{busyId === c.id && <Loader2 className="w-3.5 h-3.5 animate-spin" />}{c.status === 'active' ? 'Deactivate' : 'Activate'}</button></div>
           </div>
         ))}
       </div>
-      {planFor && <CollegePlan college={planFor} flash={flash} onClose={() => setPlanFor(null)} onSaved={() => { load(); reload(); }} />}
-      {edit && <CollegeForm college={edit === 'new' ? null : edit} flash={flash} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); reload(); }} />}
+      {planFor && <CollegePlan college={planFor} flash={flash} onClose={() => setPlanId(null)} onSaved={patch} onActivate={(c) => setStatus(c, 'active')} activating={busyId === planFor.id} />}
+      {edit && <CollegeForm college={edit === 'new' ? null : edit} flash={flash} onClose={() => setEdit(null)} onSaved={(c) => { setEdit(null); patch(c); }} />}
     </Card>
   );
 }

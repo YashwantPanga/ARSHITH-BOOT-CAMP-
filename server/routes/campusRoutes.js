@@ -39,7 +39,7 @@ router.get('/admin/campus/overview', (req, res) => {
 router.get('/admin/campus/colleges', (req, res) => {
   const db = readDb();
   const stats = C.analytics(db).byCollege;
-  res.json({ success: true, colleges: (db.colleges || []).map(c => ({ ...c, stats: stats.find(s => s.id === c.id), planStudents: Plan.collegeStudents(db, c.id).length })) });
+  res.json({ success: true, colleges: (db.colleges || []).map(c => ({ ...c, stats: stats.find(s => s.id === c.id), planStudents: Plan.collegeStudents(db, c.id).length, joinState: Plan.joinState(db, c) })) });
 });
 
 router.post('/admin/campus/colleges', (req, res) => {
@@ -55,7 +55,7 @@ router.put('/admin/campus/colleges/:id', (req, res) => {
   const r = C.updateCollege(db, req.params.id, req.body || {}, adminName(req));
   if (!r.ok) return fail(res, r);
   saveDb(db);
-  res.json({ success: true, college: r.college });
+  res.json({ success: true, college: { ...r.college, joinState: Plan.joinState(db, r.college) } });
 });
 
 /* ---- College Plan: free access for a college's students (rules in lib/collegePlan.js) ---- */
@@ -65,7 +65,7 @@ router.put('/admin/campus/colleges/:id/plan', (req, res) => {
   const r = Plan.updatePlan(db, req.params.id, req.body || {}, adminName(req));
   if (!r.ok) return fail(res, r);
   saveDb(db);
-  res.json({ success: true, college: r.college });
+  res.json({ success: true, activated: !!r.activated, college: { ...r.college, joinState: Plan.joinState(db, r.college) } });
 });
 
 router.post('/admin/campus/colleges/:id/plan/new-code', (req, res) => {
