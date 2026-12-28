@@ -1,12 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  LayoutDashboard, BookOpen, Layers, HelpCircle, GraduationCap, 
-  FolderCheck, Award, BarChart3, Settings, LogOut, Plus, Edit3, Trash2, 
-  Copy, Eye, CheckCircle2, XCircle, AlertTriangle, Search, Filter, RefreshCw, 
-  UserCheck, Shield, ChevronRight, ChevronLeft, Lock, Save, ExternalLink, Download, FileSpreadsheet, FileCheck,
-  Check, X, AlertCircle, Clock, Calendar, CheckSquare, User, ArrowUpRight, Menu,
-  ArrowUpDown, TrendingUp, Users, Github, Mail, Phone, Hash, ArrowLeft, IndianRupee, Gift
-} from 'lucide-react';
+import { BookOpen, Layers, HelpCircle, FolderCheck, Award, Settings, LogOut, Plus, Edit3, Trash2, Copy, Eye, CheckCircle2, XCircle, AlertTriangle, Search, Filter, RefreshCw, UserCheck, Shield, ChevronRight, ChevronLeft, Lock, Save, ExternalLink, Download, FileSpreadsheet, FileCheck, Check, X, AlertCircle, Clock, Calendar, CheckSquare, User, ArrowUpRight, Menu, ArrowUpDown, TrendingUp, Users, Github, Mail, Phone, Hash, ArrowLeft, IndianRupee } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { api } from '../services/adminApi';
 
@@ -24,6 +17,7 @@ import AdminQuizAnalytics from '../components/AdminQuizAnalytics';
 import AdminReferrals from '../components/staff/AdminReferrals';
 import AdminCampus from '../components/staff/AdminCampus';
 import AdminAmbassadors from '../components/staff/AdminAmbassadors';
+import { DashboardIcon, StudentsIcon, ProgressIcon, ProjectsIcon, CertificateIcon, PaymentsIcon, ReferIcon, CampusIcon, AmbassadorIcon, ExportIcon, CoursesIcon, SettingsIcon } from '../components/staff/AdminIcons';
 
 // embedded: shown inside the normal site (under its header) on the profile page. initialSection opens a
 // sidebar section directly (e.g. from the tool bar on a course page).
@@ -541,18 +535,18 @@ export default function AdminDashboard({ admin: adminProp, profile, onLogout, on
 
   // Sidebar navigation menu items matching specifications
   const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'students', label: 'Students', icon: GraduationCap, badge: students.length },
-    { id: 'progress', label: 'Course Progress', icon: BarChart3 },
-    { id: 'projects', label: 'Project Submissions', icon: FolderCheck, badge: projectSubmissions.filter(p => p.status === 'Submitted' || p.status === 'Under Review').length },
-    { id: 'certificates', label: 'Certificates', icon: Award, badge: certificates.length },
-    { id: 'payments', label: 'Payments', icon: IndianRupee, badge: payments.payments.filter(p => p.status === 'paid').length },
-    { id: 'referrals', label: 'Refer & Earn', icon: Gift },
-    { id: 'campus', label: 'Campus Rewards', icon: GraduationCap },
-    { id: 'ambassadors', label: 'Student Ambassadors', icon: Users },
-    { id: 'export', label: 'Export Reports', icon: FileSpreadsheet },
-    { id: 'courses', label: 'Course Catalog', icon: BookOpen, badge: courses.length },
-    { id: 'settings', label: 'Admin Settings', icon: Settings },
+    { id: 'dashboard', label: 'Dashboard', icon: DashboardIcon },
+    { id: 'students', label: 'Students', icon: StudentsIcon, badge: students.length },
+    { id: 'progress', label: 'Course Progress', icon: ProgressIcon },
+    { id: 'projects', label: 'Project Submissions', icon: ProjectsIcon, badge: projectSubmissions.filter(p => p.status === 'Submitted' || p.status === 'Under Review').length },
+    { id: 'certificates', label: 'Certificates', icon: CertificateIcon, badge: certificates.length },
+    { id: 'payments', label: 'Payments', icon: PaymentsIcon, badge: payments.payments.filter(p => p.status === 'paid').length },
+    { id: 'referrals', label: 'Refer & Earn', icon: ReferIcon },
+    { id: 'campus', label: 'Campus Rewards', icon: CampusIcon },
+    { id: 'ambassadors', label: 'Student Ambassadors', icon: AmbassadorIcon },
+    { id: 'export', label: 'Export Reports', icon: ExportIcon },
+    { id: 'courses', label: 'Course Catalog', icon: CoursesIcon, badge: courses.length },
+    { id: 'settings', label: 'Admin Settings', icon: SettingsIcon },
   ];
 
   // Sidebar groups (TailwindAdmin-style headings)
