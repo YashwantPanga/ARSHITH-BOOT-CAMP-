@@ -67,7 +67,7 @@ export default function Header({ route, navigate, studentUser, onLogout, courses
   return (
     <header className={`sticky top-0 z-50 bg-white transition-shadow duration-300 ${scrolled ? 'shadow-[0_8px_28px_-14px_rgba(1,58,43,.35)]' : 'border-b border-brand-900/5'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center h-16 lg:h-[78px] gap-2 sm:gap-4 lg:gap-6">
+        <div className="flex items-center h-16 lg:h-[78px] gap-2 sm:gap-4 lg:gap-4 2xl:gap-6">
           {/* phones: menu button on the left of the logo (Coursera-style mobile header) */}
           <button onClick={() => (open ? setOpen(false) : openMenu())} className="lg:hidden -ml-1.5 p-2.5 rounded-xl text-brand-900 hover:bg-brand-50" aria-label="Menu" aria-expanded={open}>
             {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -110,7 +110,7 @@ export default function Header({ route, navigate, studentUser, onLogout, courses
             )}
           </div>
 
-          <nav className="hidden xl:flex items-center gap-6 whitespace-nowrap" aria-label="Main">
+          <nav className="hidden xl:flex items-center gap-4 2xl:gap-6 whitespace-nowrap" aria-label="Main">
             {NAV.filter(l => ['home', 'courses', 'interview', 'refer', 'student-ambassador', 'about', 'contact'].includes(l.id)).map(l => (
               <button key={l.id} onClick={() => go(l.to)} className={`edu-nav relative py-2 transition-colors ${['about', 'contact'].includes(l.id) ? 'hidden 2xl:block ' : ''}${l.id === 'refer' ? 'inline-flex items-center gap-1.5 ' : ''}${isActive(l.id) ? 'text-sage after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:rounded after:bg-leaf' : l.id === 'refer' ? 'text-[#9A7330] hover:text-[#7A5A1E]' : 'text-evergreen hover:text-sage'}`}>
                 {l.id === 'refer' && <Gift className="w-4 h-4" />}{l.id === 'courses' ? 'Courses' : l.name}

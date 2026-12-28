@@ -56,23 +56,23 @@ export default function CourseCard({ course, enrolledCourseId, onSelect, onEnrol
     >
       {/* Image with the overlapping track plate */}
       <button onClick={() => onSelect(course.id)} className="relative block text-left" aria-label={`View ${course.title}`}>
-        <div className="relative aspect-[16/10] overflow-hidden bg-forest">
+        <div className="relative aspect-[16/10] lg:aspect-[16/8.5] overflow-hidden bg-forest">
           <SafeImg src={art || course.thumbnail} alt="" className="w-full h-full object-cover object-[44%_50%] transition-transform duration-700 group-hover:scale-[1.04]" />
           {!art && <div className="absolute inset-0 bg-gradient-to-t from-evergreen/55 via-evergreen/5 to-transparent" />}
           <CourseTag course={course} className="absolute top-2.5 left-2.5" />
           {isMine && <span className="absolute top-2.5 right-2.5 chip bg-ivory text-brand-900">{offer?.admin ? 'Full access' : 'Enrolled'}</span>}
           {isLocked && <span className="absolute top-2.5 right-2.5 chip bg-white/90 text-charcoal/70"><Lock className="w-3 h-3" /> Locked</span>}
         </div>
-        <TrackBadge type={course.iconType} className="absolute left-5 -bottom-5" />
+        <TrackBadge type={course.iconType} className="absolute left-5 lg:left-4 -bottom-5" />
       </button>
 
-      <div className="px-5 pt-8 pb-5 flex flex-col flex-1">
-        <h3 className="font-display text-[19px] font-semibold text-evergreen leading-snug">
+      <div className="px-5 pt-8 pb-5 lg:px-4 lg:pt-7 lg:pb-4 flex flex-col flex-1">
+        <h3 className="font-display text-[19px] lg:text-[17px] font-semibold text-evergreen leading-snug">
           <button onClick={() => onSelect(course.id)} className="text-left hover:text-sage transition-colors">{displayTitle(course.title)}</button>
         </h3>
-        <p className="mt-1.5 text-sm text-charcoal/60 line-clamp-2">{shortText(course.shortDescription || course.description, 90)}</p>
+        <p className="mt-1.5 text-sm lg:text-[13px] text-charcoal/60 line-clamp-2">{shortText(course.shortDescription || course.description, 90)}</p>
 
-        <div className="mt-auto pt-5">
+        <div className="mt-auto pt-5 lg:pt-3.5">
           <p className="flex items-center gap-2 text-sm text-charcoal/70"><BadgeCheck className="w-4 h-4 text-sage" /> Professional Certificate · {modules} modules</p>
           <div className="mt-2 flex items-center gap-2 text-sm text-charcoal/70">
             <span className="flex items-center gap-1"><Clock className="w-4 h-4 text-sage" />{hoursOf(course)}</span>
@@ -85,15 +85,15 @@ export default function CourseCard({ course, enrolledCourseId, onSelect, onEnrol
             </div>
           )}
 
-          <div className="mt-4 pt-4 border-t border-brand-900/10">
+          <div className="mt-4 pt-4 lg:mt-3 lg:pt-3 border-t border-brand-900/10">
             {isMine ? (
-              <button onClick={() => onEnroll(course.id)} className="btn-primary font-display w-full py-3 !rounded-md"><PlayCircle className="w-4 h-4" /> {offer?.admin ? 'Open course' : 'Continue learning'}</button>
+              <button onClick={() => onEnroll(course.id)} className="btn-primary font-display w-full py-3 lg:py-2.5 !rounded-md"><PlayCircle className="w-4 h-4" /> {offer?.admin ? 'Open course' : 'Continue learning'}</button>
             ) : isLocked ? (
-              <button disabled className="btn font-display w-full py-3 !rounded-md bg-cream text-charcoal/50 border border-brand-900/10" title="Finish your current course first">
+              <button disabled className="btn font-display w-full py-3 lg:py-2.5 !rounded-md bg-cream text-charcoal/50 border border-brand-900/10" title="Finish your current course first">
                 <Lock className="w-4 h-4" /> Finish current course first
               </button>
             ) : (
-              <button onClick={() => onEnroll(course.id)} className="btn-3d btn font-display w-full py-3 !rounded-xl group/btn">
+              <button onClick={() => onEnroll(course.id)} className="btn-3d btn font-display w-full py-3 lg:py-2.5 !rounded-xl group/btn">
                 {enrolLabel(course)} <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
               </button>
             )}
@@ -114,7 +114,7 @@ export function CourseTile({ course, enrolledCourseId, onSelect, onEnroll, offer
   return (
     <article className={`edu-card group relative flex flex-col h-full overflow-hidden text-center transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_48px_-26px_rgba(1,58,43,.45)] ${hasTag(course) && !isMine ? tagRing(course) : ''} ${isLocked ? 'opacity-80' : ''}`}>
       <button onClick={() => onSelect(course.id)} className="relative block" aria-label={`View ${course.title}`}>
-        <div className="relative aspect-[16/10] overflow-hidden bg-forest">
+        <div className="relative aspect-[16/10] lg:aspect-[16/8.5] overflow-hidden bg-forest">
           <SafeImg src={courseArt(course)} alt="" className="w-full h-full object-cover object-[44%_50%] transition-transform duration-700 group-hover:scale-[1.05]" />
           <CourseTag course={course} className="absolute top-3 left-3" />
           {isMine && <span className="absolute top-3 right-3 chip bg-ivory text-brand-900">{offer?.admin ? 'Full access' : 'Enrolled'}</span>}
@@ -126,11 +126,11 @@ export function CourseTile({ course, enrolledCourseId, onSelect, onEnroll, offer
         </span>
       </button>
 
-      <div className="px-5 pt-4 pb-5 flex flex-col flex-1 items-center">
-        <h3 className="font-display text-[18px] font-semibold text-evergreen leading-snug">
+      <div className="px-5 pt-4 pb-5 lg:px-4 lg:pt-3 lg:pb-4 flex flex-col flex-1 items-center">
+        <h3 className="font-display text-[18px] lg:text-[16.5px] font-semibold text-evergreen leading-snug">
           <button onClick={() => onSelect(course.id)} className="hover:text-sage transition-colors">{displayTitle(course.title)}</button>
         </h3>
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-charcoal/60 line-clamp-2">{shortText(course.shortDescription || course.description, 80)}</p>
+        <p className="mt-1.5 text-[13.5px] lg:text-[13px] leading-relaxed text-charcoal/60 line-clamp-2">{shortText(course.shortDescription || course.description, 80)}</p>
 
         <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[12.5px] text-charcoal/65">
           <span className="flex items-center gap-1"><BookOpen className="w-3.5 h-3.5 text-sage" />{modules} modules</span>
@@ -145,19 +145,19 @@ export function CourseTile({ course, enrolledCourseId, onSelect, onEnroll, offer
           </div>
         )}
 
-        <div className="mt-auto pt-4 w-full">
+        <div className="mt-auto pt-4 lg:pt-3 w-full">
           {isMine
             ? <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-charcoal/50">{offer?.admin ? 'Admin · full access' : 'Unlocked · yours to learn'}</p>
-            : <p className="font-display text-[26px] font-bold leading-none text-evergreen">{priceLabel(course)}</p>}
+            : <p className="font-display text-[26px] lg:text-[22px] font-bold leading-none text-evergreen">{priceLabel(course)}</p>}
           <div className="mt-2">
             {isMine ? (
-              <button onClick={() => onEnroll(course.id)} className="btn-primary font-display w-full py-2.5 text-[14px] !rounded-md"><PlayCircle className="w-4 h-4" /> {offer?.admin ? 'Open course' : 'Continue learning'}</button>
+              <button onClick={() => onEnroll(course.id)} className="btn-primary font-display w-full py-2.5 lg:py-2 text-[14px] !rounded-md"><PlayCircle className="w-4 h-4" /> {offer?.admin ? 'Open course' : 'Continue learning'}</button>
             ) : isLocked ? (
-              <button disabled className="btn font-display w-full py-2.5 text-[14px] !rounded-md bg-cream text-charcoal/50 border border-brand-900/10" title="Finish your current course first">
+              <button disabled className="btn font-display w-full py-2.5 lg:py-2 text-[14px] !rounded-md bg-cream text-charcoal/50 border border-brand-900/10" title="Finish your current course first">
                 <Lock className="w-4 h-4" /> Finish current course first
               </button>
             ) : (
-              <button onClick={() => onEnroll(course.id)} className="btn-3d btn font-display w-full py-2.5 text-[14px] !rounded-xl group/btn">
+              <button onClick={() => onEnroll(course.id)} className="btn-3d btn font-display w-full py-2.5 lg:py-2 text-[14px] !rounded-xl group/btn">
                 {enrolLabel(course)} <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
               </button>
             )}

@@ -242,11 +242,11 @@ export function PageTop({ title, crumb, eyebrow, onHome, children }) {
 
 export function Logo({ onClick, light = false, className = '' }) {
   return (
-    <button onClick={onClick} className={`flex items-center gap-2 group ${className}`} aria-label="CodeLekho home">
+    <button onClick={onClick} className={`flex shrink-0 items-center gap-2 group ${className}`} aria-label="CodeLekho home">
       <img
         src={light ? '/codelekho-logo-white.svg' : '/codelekho-logo.svg'}
         alt="CodeLekho"
-        className="h-6 sm:h-[30px] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+        className="h-6 sm:h-[30px] w-auto max-w-none shrink-0 object-contain transition-transform duration-300 group-hover:scale-[1.03]"
       />
     </button>
   );

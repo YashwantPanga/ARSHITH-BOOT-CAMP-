@@ -385,7 +385,10 @@ function AppShell() {
     toast(isNew
       ? `Account created! Your learner ID is ${user.learnerId}. It will appear on your certificate.`
       : `Welcome${user.name ? `, ${user.name.split(' ')[0]}` : ''}!`, 'success', isNew ? 6500 : 3800);
-    const next = route.query.next && route.query.next.startsWith('/') ? route.query.next : paths.home();
+    // a new account starts on the home page; it only goes back to a course page it came from
+    // (a remembered "next" such as the dashboard is ignored after sign-up)
+    const wanted = route.query.next && route.query.next.startsWith('/') && !route.query.next.startsWith('//') ? route.query.next : '';
+    const next = !wanted ? paths.home() : isNew && !wanted.startsWith('/course/') ? paths.home() : wanted;
     navigate(next, { replace: true });
   };
 

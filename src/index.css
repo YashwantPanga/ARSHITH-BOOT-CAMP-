@@ -220,6 +220,8 @@
 .edu-title { font-family: var(--font-display); font-weight: 600; color: #0C2D26; letter-spacing: -0.01em; }
 .edu-title b { color: #3B8743; font-weight: 600; }
 .edu-nav { font-family: var(--font-display); text-transform: uppercase; font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+/* laptop widths: a little smaller so the full menu, logo and account button fit on one line */
+@media (min-width: 1280px) and (max-width: 1535.98px) { header .edu-nav { font-size: 14px; letter-spacing: .01em; } }
 /* the soft background circles were removed for a clean white page */
 .edu-shape-old { background-image: radial-gradient(circle at 8% 18%, rgba(66,101,87,.10) 0 90px, transparent 91px), radial-gradient(circle at 94% 82%, rgba(1,58,43,.07) 0 130px, transparent 131px); }
 

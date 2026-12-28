@@ -58,7 +58,7 @@ export default function AuthPage({ asModal = false, mode = 'login', onSwitchMode
         const collegeCode = form.collegeCode.trim();
         const res = await api.learnerRegister({ name, regNo, phone, email, password: form.password, ...(collegeCode ? { collegeCode } : {}), ...(referralCode ? { referralCode, referralSource: fromLink?.code === referralCode ? 'link' : 'code' } : {}) });
         // The new account is signed in straight away (no email code at sign-up).
-        onSuccess({ ...res.learner, token: res.token });
+        onSuccess({ ...res.learner, token: res.token }, { isNew: true });
         return;
       }
       try {
