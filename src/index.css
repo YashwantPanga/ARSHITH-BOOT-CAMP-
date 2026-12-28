@@ -904,3 +904,9 @@ button, a, [role='button'], input, select, textarea, label { touch-action: manip
 .cc-dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(1,58,43,.2); transition: width .25s ease, background .25s ease; }
 .cc-dot.is-on { width: 20px; background: #145A43; }
 @media (prefers-reduced-motion: reduce) { .cc-slide { transition: none; } }
+
+/* courses page banner art: a slow, small float */
+.hero-float { animation: hero-float 6s ease-in-out infinite; will-change: transform; }
+.hero-float-late { animation-delay: -3s; }
+@keyframes hero-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .hero-float { animation: none; } }

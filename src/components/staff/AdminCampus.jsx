@@ -24,14 +24,28 @@ const Field = ({ label, error, children, wide }) => (
   // a div, not a <label>: some fields hold buttons, and a label passes stray taps to its first button
   <div className={`block ${wide ? 'sm:col-span-2' : ''}`}><span className="text-[12px] font-bold text-slate-500">{label}</span><span className="mt-1 block">{children}</span>{error && <span className="mt-1 block text-[12px] text-rose-600">{error}</span>}</div>
 );
-const Modal = ({ title, onClose, children, wide }) => (
-  <div className="fixed inset-0 z-[120] flex items-start sm:items-center justify-center p-3 sm:p-6 bg-slate-900/40 overflow-y-auto" role="dialog" aria-modal="true" onClick={onClose}>
-    <div className={`w-full ${wide ? 'max-w-4xl' : 'max-w-2xl'} bg-white rounded-2xl p-5 sm:p-6 shadow-xl`} onClick={(e) => e.stopPropagation()}>
-      <div className="flex items-start justify-between gap-3"><p className="text-lg font-bold text-slate-800">{title}</p><button onClick={onClose} className="text-slate-400" aria-label="Close"><X className="w-5 h-5" /></button></div>
-      <div className="mt-4">{children}</div>
+/** A dialog that always fits the screen: the title bar with its close button stays at the top and
+ *  only the content scrolls. Esc or a click outside closes it. */
+function Modal({ title, onClose, children, wide }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const keep = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = keep; };
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-6 bg-slate-900/45" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+      <div className={`w-full ${wide ? 'max-w-3xl' : 'max-w-2xl'} max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] flex flex-col bg-white rounded-2xl shadow-xl overflow-hidden`} onClick={(e) => e.stopPropagation()}>
+        <div className="shrink-0 flex items-center justify-between gap-3 px-5 sm:px-6 py-3.5 border-b border-slate-100">
+          <p className="text-[17px] font-bold text-slate-800 truncate">{title}</p>
+          <button onClick={onClose} className="shrink-0 w-9 h-9 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-800 flex items-center justify-center" aria-label="Close"><X className="w-5 h-5" /></button>
+        </div>
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-6 py-4">{children}</div>
+      </div>
     </div>
-  </div>
-);
+  );
+}
 
 /* ---------------------------------------------------------------- overview + analytics */
 function Overview({ a, compact }) {

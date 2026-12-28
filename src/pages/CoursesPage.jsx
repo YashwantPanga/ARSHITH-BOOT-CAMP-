@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, Lock, BookOpen } from 'lucide-react';
 import { CourseTile } from '../components/CourseCard';
 import { CourseRow } from '../components/PopularCourses';
-import { LaptopScene, ExamScene } from '../components/StudyScenes';
 import { Reveal, RevealText } from '../components/ui';
 import { displayTitle } from '../utils/textUtils';
 
@@ -30,9 +29,9 @@ export default function CoursesPage({ courses, enrolledCourseId, onSelectCourse,
     <div className="bg-ivory">
       {/* eduleb "section-top" banner */}
       <section className="relative overflow-hidden bg-white border-b border-brand-900/10">
-        {/* animated study scenes fill the banner's sides on wide screens */}
-        <LaptopScene className="hidden xl:block absolute left-[2%] 2xl:left-[5%] bottom-0 w-[250px] 2xl:w-[330px] pointer-events-none" />
-        <ExamScene className="hidden xl:block absolute right-[2%] 2xl:right-[5%] bottom-0 w-[250px] 2xl:w-[330px] pointer-events-none" />
+        {/* two coding illustrations fill the banner's sides on wide screens, floating gently */}
+        <HeroArt src="/illustrations/coder-laptop.svg" className="hidden xl:flex absolute left-[1.5%] 2xl:left-[4%] top-1/2 -translate-y-1/2 w-[270px] 2xl:w-[330px]" />
+        <HeroArt src="/illustrations/coder-web.svg" delay className="hidden xl:flex absolute right-[1.5%] 2xl:right-[4%] top-1/2 -translate-y-1/2 w-[300px] 2xl:w-[370px]" />
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-8 sm:pt-20 xl:pb-20 text-left sm:text-center">
           <p className="font-display text-[13px] font-semibold uppercase tracking-[0.22em] text-sage">Our courses</p>
           <RevealText as="h1" className="mt-2 text-[28px] sm:text-[48px] font-bold leading-tight text-evergreen">Online courses for focused learners</RevealText>
@@ -41,9 +40,9 @@ export default function CoursesPage({ courses, enrolledCourseId, onSelectCourse,
             {onHome ? <button onClick={onHome} className="font-semibold text-sage hover:underline">Home</button> : <span className="font-semibold text-sage">Home</span>}
             <span className="mx-2 text-charcoal/40">/</span>Courses{category !== 'All Categories' && <><span className="mx-2 text-charcoal/40">/</span>{category}</>}
           </nav>
-          <div className="hidden sm:flex xl:hidden mt-6 justify-center gap-8" aria-hidden="true">
-            <LaptopScene className="w-[46%] max-w-[230px]" />
-            <ExamScene className="w-[46%] max-w-[230px]" />
+          <div className="hidden sm:flex xl:hidden mt-6 items-center justify-center gap-6">
+            <HeroArt src="/illustrations/coder-laptop.svg" className="w-[42%] max-w-[220px]" />
+            <HeroArt src="/illustrations/coder-web.svg" delay className="w-[50%] max-w-[260px]" />
           </div>
         </div>
       </section>
@@ -106,6 +105,17 @@ export default function CoursesPage({ courses, enrolledCourseId, onSelectCourse,
           </>
         )}
       </section>
+    </div>
+  );
+}
+
+/** A banner illustration with a soft shadow that floats up and down slowly (still for reduced motion). */
+function HeroArt({ src, className = '', delay = false }) {
+  return (
+    <div className={`pointer-events-none items-center justify-center ${className}`} aria-hidden="true">
+      <div className={`hero-float relative w-full ${delay ? 'hero-float-late' : ''}`}>
+        <img src={src} alt="" className="relative w-full h-auto select-none" loading="eager" decoding="async" draggable="false" />
+      </div>
     </div>
   );
 }

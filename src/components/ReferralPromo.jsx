@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, Gift, X } from 'lucide-react';
 import { api } from '../services/api';
 import { paths } from '../router';
+import LottiePlayer from './LottiePlayer';
 
 /**
  * Refer & Earn promotion: a centred modal on desktop, a floating card above the bottom nav on phones.
@@ -105,9 +106,12 @@ export default function ReferralPromo({ routeName, signedIn, enabled, navigate }
     <div className="fixed inset-0 z-[105] flex items-center justify-center p-4 bg-[#06231D]/55 backdrop-blur-[3px] animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="ref-promo-title" onClick={close}>
       <div className="ref-promo relative w-full max-w-[760px] grid md:grid-cols-[1.05fr_1fr] rounded-[28px] overflow-hidden bg-ivory shadow-[0_40px_80px_-30px_rgba(6,35,29,.9)] animate-scale-in" onClick={(e) => e.stopPropagation()}>
         <button onClick={close} className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/80 text-charcoal/60 hover:text-evergreen flex items-center justify-center" aria-label="Close"><X className="w-4 h-4" /></button>
-        <div className="relative bg-[#0C2D26] p-8 flex items-center justify-center">
-          <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_45%,rgba(229,200,142,.2),transparent_70%)]" aria-hidden="true" />
-          <PromoArt />
+        <div className="relative overflow-hidden bg-[linear-gradient(160deg,#FFF6E4_0%,#FBE9CF_55%,#F6DDBB_100%)] p-6 flex items-center justify-center min-h-[240px]">
+          <div className="absolute inset-0 bg-[radial-gradient(55%_55%_at_50%_50%,rgba(255,255,255,.75),transparent_72%)]" aria-hidden="true" />
+          {/* the drawing fills about half of its square canvas, so it is shown at twice the size */}
+          <LottiePlayer src="/lottie/gift.json" className="relative w-full max-w-[260px] aspect-square scale-[1.9]" stillFrame={20} />
+          {/* a burst of confetti when the card opens */}
+          <LottiePlayer src="/lottie/confetti.json" loop={false} className="absolute inset-0 pointer-events-none" />
         </div>
         <div className="p-8 flex flex-col justify-center">
           <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#FBF0D9] px-3 py-1 text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#8A6420]"><Gift className="w-3.5 h-3.5" /> Refer &amp; Earn</span>
@@ -123,37 +127,6 @@ export default function ReferralPromo({ routeName, signedIn, enabled, navigate }
       </div>
     </div>,
     document.body
-  );
-}
-
-function PromoArt() {
-  return (
-    <svg viewBox="0 0 240 220" className="relative w-full max-w-[280px]" aria-hidden="true">
-      <defs>
-        <linearGradient id="rp-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FBE3A6" /><stop offset=".55" stopColor="#E5C88E" /><stop offset="1" stopColor="#B88A3E" /></linearGradient>
-        <linearGradient id="rp-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2A9A72" /><stop offset="1" stopColor="#0F4A37" /></linearGradient>
-      </defs>
-      {[[34, 52], [206, 46], [30, 170], [210, 168]].map(([x, y], i) => (
-        <g key={i} className="ra-node" style={{ animationDelay: `${i * 0.35}s` }}>
-          <line x1={x} y1={y} x2="120" y2="120" stroke="#8EE3B5" strokeOpacity=".5" strokeWidth="1.5" strokeDasharray="4 5" />
-          <circle cx={x} cy={y} r="15" fill="#FFFDF7" stroke="#8EE3B5" strokeWidth="2" />
-          <circle cx={x} cy={y - 3.5} r="5" fill="#1E7A5A" /><path d={`M${x - 8} ${y + 9} q8 -10 16 0`} fill="#1E7A5A" />
-        </g>
-      ))}
-      <rect x="78" y="108" width="84" height="68" rx="9" fill="url(#rp-box)" />
-      <rect x="112" y="108" width="16" height="68" fill="url(#rp-gold)" />
-      <g className="ra-lid">
-        <rect x="72" y="94" width="96" height="20" rx="6" fill="#2A9A72" />
-        <rect x="112" y="94" width="16" height="20" fill="url(#rp-gold)" />
-        <path d="M120 94 C 104 74 82 80 92 92 Z M120 94 C 136 74 158 80 148 92 Z" fill="url(#rp-gold)" />
-      </g>
-      {[[98, 56, 0], [142, 46, .5], [120, 30, 1]].map(([x, y, d], i) => (
-        <g key={i} className="ra-coin" style={{ animationDelay: `${d}s` }}>
-          <circle cx={x} cy={y} r="12" fill="url(#rp-gold)" stroke="#B88A3E" strokeWidth="1.2" />
-          <text x={x} y={y + 4} textAnchor="middle" fontSize="12" fontWeight="800" fill="#7A5A1E" fontFamily="system-ui">₹</text>
-        </g>
-      ))}
-    </svg>
   );
 }
 
