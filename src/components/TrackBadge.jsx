@@ -73,6 +73,22 @@ export function TrackMark({ type, className = 'w-7 h-7' }) {
           <path d="M16 12.5c2.1 1.4 3.4 3.2 3.4 5.6" stroke="#FBF8F1" strokeWidth="1.2" fill="none" strokeLinecap="round" />
         </svg>
       );
+    case 'xl': // a worksheet grid with one selected cell
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="4" y="5" width="24" height="22" rx="4" fill="#013A2B" />
+          <path d="M4 12h24M4 19.5h24M12 5v22M20 5v22" stroke="#FBF8F1" strokeWidth="1.4" />
+          <rect x="12" y="12" width="8" height="7.5" fill="#8FC7AE" />
+        </svg>
+      );
+    case 'mk':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <path d="M22.5 5.5v17L11 18.4H7.4A3.4 3.4 0 0 1 4 15v-2a3.4 3.4 0 0 1 3.4-3.4H11L22.5 5.5Z" fill="#013A2B" />
+          <path d="M9 18.6h4l1.4 6.6a1.6 1.6 0 0 1-1.6 1.9h-1.1a1.6 1.6 0 0 1-1.6-1.3L9 18.6Z" fill="#426557" />
+          <path d="M25.6 10.4a5.2 5.2 0 0 1 0 7.2" stroke="#426557" strokeWidth="1.9" fill="none" strokeLinecap="round" />
+        </svg>
+      );
     default:
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="6" fill="#013A2B" /></svg>

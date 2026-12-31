@@ -1,9 +1,9 @@
 # Content validation report
 
-Generated: 2026-12-24T12:36:43.498Z
+Generated: 2026-12-31T05:02:40.713Z
 
-- Courses: 8 · Modules: 120
-- Errors: **0** · Warnings: **0**
+- Courses: 13 · Modules: 188
+- Errors: **0** · Warnings: **68**
 
 Required per module: objectives, concepts, architecture/workflow, practice, summary, references. Optional: case study, knowledge check.
 
@@ -131,6 +131,74 @@ Required per module: objectives, concepts, architecture/workflow, practice, summ
 | mongodb/mdb-mod-13 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
 | mongodb/mdb-mod-14 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
 | mongodb/mdb-mod-15 | ✓ | ✓ | ✓ | ✓ (6) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-1 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-2 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-3 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-4 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-5 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-6 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-7 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-8 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-9 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-10 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-11 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-12 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-13 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-14 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| google-ads/ga-mod-15 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | ✓ | ✓ | standard | 0 |
+| meta-ads/ma-mod-1 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-2 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-3 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-4 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-5 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-6 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-7 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-8 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-9 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-10 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-11 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-12 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-13 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-14 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| meta-ads/ma-mod-15 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| chatgpt-ai-tools/gpt-mod-1 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| chatgpt-ai-tools/gpt-mod-2 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| chatgpt-ai-tools/gpt-mod-3 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| chatgpt-ai-tools/gpt-mod-4 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| chatgpt-ai-tools/gpt-mod-5 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| chatgpt-ai-tools/gpt-mod-6 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| chatgpt-ai-tools/gpt-mod-7 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| chatgpt-ai-tools/gpt-mod-8 | ✓ | ✓ | ✓ | ✓ (4) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-1 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-2 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-3 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-4 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-5 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-6 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-7 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-8 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-9 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-10 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-11 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-12 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-13 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-14 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| microsoft-excel/xl-mod-15 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | ✓ | standard | 0 |
+| ai-resume/cv-mod-1 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-2 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-3 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-4 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-5 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-6 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-7 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-8 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-9 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-10 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-11 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-12 | ✓ | ✓ | ✓ | ✓ (3) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-13 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-14 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | — | standard | 0 |
+| ai-resume/cv-mod-15 | ✓ | ✓ | ✓ | ✓ (2) | ✓ | ✓ | — | — | standard | 0 |
 
 ## Errors
 
@@ -138,4 +206,71 @@ None.
 
 ## Warnings
 
-None.
+- meta-ads/ma-mod-1: no case study
+- meta-ads/ma-mod-2: no case study
+- meta-ads/ma-mod-3: no case study
+- meta-ads/ma-mod-4: no case study
+- meta-ads/ma-mod-5: no case study
+- meta-ads/ma-mod-6: no case study
+- meta-ads/ma-mod-7: no case study
+- meta-ads/ma-mod-8: no case study
+- meta-ads/ma-mod-9: no case study
+- meta-ads/ma-mod-10: no case study
+- meta-ads/ma-mod-11: no case study
+- meta-ads/ma-mod-12: no case study
+- meta-ads/ma-mod-13: no case study
+- meta-ads/ma-mod-14: no case study
+- meta-ads/ma-mod-15: no case study
+- chatgpt-ai-tools/gpt-mod-1: no case study
+- chatgpt-ai-tools/gpt-mod-2: no case study
+- chatgpt-ai-tools/gpt-mod-3: no case study
+- chatgpt-ai-tools/gpt-mod-4: no case study
+- chatgpt-ai-tools/gpt-mod-5: no case study
+- chatgpt-ai-tools/gpt-mod-6: no case study
+- chatgpt-ai-tools/gpt-mod-7: no case study
+- chatgpt-ai-tools/gpt-mod-8: no case study
+- microsoft-excel/xl-mod-1: no case study
+- microsoft-excel/xl-mod-2: no case study
+- microsoft-excel/xl-mod-3: no case study
+- microsoft-excel/xl-mod-4: no case study
+- microsoft-excel/xl-mod-5: no case study
+- microsoft-excel/xl-mod-6: no case study
+- microsoft-excel/xl-mod-7: no case study
+- microsoft-excel/xl-mod-8: no case study
+- microsoft-excel/xl-mod-9: no case study
+- microsoft-excel/xl-mod-10: no case study
+- microsoft-excel/xl-mod-11: no case study
+- microsoft-excel/xl-mod-12: no case study
+- microsoft-excel/xl-mod-13: no case study
+- microsoft-excel/xl-mod-14: no case study
+- microsoft-excel/xl-mod-15: no case study
+- ai-resume/cv-mod-1: no knowledge check
+- ai-resume/cv-mod-1: no case study
+- ai-resume/cv-mod-2: no knowledge check
+- ai-resume/cv-mod-2: no case study
+- ai-resume/cv-mod-3: no knowledge check
+- ai-resume/cv-mod-3: no case study
+- ai-resume/cv-mod-4: no knowledge check
+- ai-resume/cv-mod-4: no case study
+- ai-resume/cv-mod-5: no knowledge check
+- ai-resume/cv-mod-5: no case study
+- ai-resume/cv-mod-6: no knowledge check
+- ai-resume/cv-mod-6: no case study
+- ai-resume/cv-mod-7: no knowledge check
+- ai-resume/cv-mod-7: no case study
+- ai-resume/cv-mod-8: no knowledge check
+- ai-resume/cv-mod-8: no case study
+- ai-resume/cv-mod-9: no knowledge check
+- ai-resume/cv-mod-9: no case study
+- ai-resume/cv-mod-10: no knowledge check
+- ai-resume/cv-mod-10: no case study
+- ai-resume/cv-mod-11: no knowledge check
+- ai-resume/cv-mod-11: no case study
+- ai-resume/cv-mod-12: no knowledge check
+- ai-resume/cv-mod-12: no case study
+- ai-resume/cv-mod-13: no knowledge check
+- ai-resume/cv-mod-13: no case study
+- ai-resume/cv-mod-14: no knowledge check
+- ai-resume/cv-mod-14: no case study
+- ai-resume/cv-mod-15: no knowledge check
+- ai-resume/cv-mod-15: no case study

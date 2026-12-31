@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { generateCoursePDF } from '../utils/pdfGenerator';
 import { cleanText, moduleTitle, displayTitle } from '../utils/textUtils';
+import LessonBlocks from '../components/LessonBlocks';
 import ModuleQuizModal from '../components/ModuleQuizModal';
 import FinalTestModal from '../components/FinalTestModal';
 import CourseProjectsModal from '../components/CourseProjectsModal';
@@ -316,6 +317,7 @@ function LearningInner({ course, studentUser, activeModuleId, onSelectModule, on
             <div key={i} id={`concept-${i}`} className="space-y-3 scroll-mt-6">
               {sec.heading && <h4 className="flex items-start gap-3 text-xl font-semibold text-brand-900"><span className="mt-0.5 w-7 h-7 rounded-lg bg-brand-50 text-brand-900 text-xs font-sans font-bold flex items-center justify-center shrink-0">{i + 1}</span><span className="min-w-0">{cleanText(sec.heading).replace(/^\d+[.)]\s*/, '')}</span></h4>}
               <Paragraphs text={sec.text || sec.content} />
+              {sec.blocks?.length > 0 && <LessonBlocks blocks={sec.blocks} strip={sec.strip} />}
               {sec.syntax && (
                 <div className="rounded-xl border border-brand-900/10 bg-cream/70 overflow-hidden">
                   <p className="px-4 pt-2.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-sage">Syntax</p>
@@ -365,6 +367,12 @@ function LearningInner({ course, studentUser, activeModuleId, onSelectModule, on
                   </table>
                 </div>
               )}
+              {(sec.figures || []).map((f, k) => (
+                <figure key={k} className="m-0 rounded-2xl border border-slate-200 bg-white p-2 sm:p-3">
+                  <a href={f.src} target="_blank" rel="noreferrer" title="Open the full-size picture"><img src={f.src} alt={cleanText(f.caption)} loading="lazy" className="w-full h-auto rounded-xl" /></a>
+                  <figcaption className="px-1 pt-2 text-[13px] leading-5 text-slate-500">{cleanText(f.caption)}</figcaption>
+                </figure>
+              ))}
               {sec.note && (
                 <div className="flex gap-3.5 rounded-[18px] border border-brand-900/[.08] bg-brand-50/70 px-4 py-4">
                   <span className="w-9 h-9 rounded-xl bg-forest text-[#E5C88E] flex items-center justify-center shrink-0"><Lightbulb className="w-4 h-4" /></span>

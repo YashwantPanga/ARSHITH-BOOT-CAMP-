@@ -17,6 +17,11 @@ import { ensureCyberCourse } from '../server/lib/cyberCourse.js';
 import { ensureJavaCourse } from '../server/lib/javaCourse.js';
 import { ensurePostgresCourse } from '../server/lib/postgresCourse.js';
 import { ensureMongodbCourse } from '../server/lib/mongodbCourse.js';
+import { ensureGoogleAdsCourse } from '../server/lib/googleAdsCourse.js';
+import { ensureMetaAdsCourse } from '../server/lib/metaAdsCourse.js';
+import { ensureChatgptCourse } from '../server/lib/chatgptCourse.js';
+import { ensureExcelCourse } from '../server/lib/excelCourse.js';
+import { ensureResumeCourse } from '../server/lib/resumeCourse.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'server', 'data', 'db.json'), 'utf8'));
@@ -24,6 +29,11 @@ ensureCyberCourse(db); // the server adds the Cyber Security and Java courses at
 ensureJavaCourse(db);
 ensurePostgresCourse(db);
 ensureMongodbCourse(db);
+ensureGoogleAdsCourse(db);
+ensureMetaAdsCourse(db);
+ensureChatgptCourse(db);
+ensureExcelCourse(db);
+ensureResumeCourse(db);
 const norm = (s) => String(s || '').trim().toLowerCase();
 
 export function validateCatalogue() {

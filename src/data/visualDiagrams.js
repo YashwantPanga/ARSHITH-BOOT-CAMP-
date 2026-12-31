@@ -8,6 +8,11 @@ import { CYBER_DIAGRAMS } from './cyberDiagrams';
 import { JAVA_DIAGRAMS } from './javaDiagrams';
 import { POSTGRES_DIAGRAMS } from './postgresDiagrams';
 import { MONGODB_DIAGRAMS } from './mongodbDiagrams';
+import { GOOGLE_ADS_DIAGRAMS } from './googleAdsDiagrams';
+import { META_ADS_DIAGRAMS } from './metaAdsDiagrams';
+import { CHATGPT_DIAGRAMS } from './chatgptDiagrams';
+import { EXCEL_DIAGRAMS } from './excelDiagrams';
+import { RESUME_DIAGRAMS } from './resumeDiagrams';
 
 export const VISUAL_DIAGRAMS = {
   /* ------------------------------------------------------------------ 01 */
@@ -544,5 +549,5 @@ export const VISUAL_DIAGRAMS = {
 };
 
 export function visualDiagramFor(moduleId) {
-  return VISUAL_DIAGRAMS[moduleId] || CYBER_DIAGRAMS[moduleId] || JAVA_DIAGRAMS[moduleId] || POSTGRES_DIAGRAMS[moduleId] || MONGODB_DIAGRAMS[moduleId] || null;
+  return VISUAL_DIAGRAMS[moduleId] || CYBER_DIAGRAMS[moduleId] || JAVA_DIAGRAMS[moduleId] || POSTGRES_DIAGRAMS[moduleId] || MONGODB_DIAGRAMS[moduleId] || GOOGLE_ADS_DIAGRAMS[moduleId] || META_ADS_DIAGRAMS[moduleId] || CHATGPT_DIAGRAMS[moduleId] || EXCEL_DIAGRAMS[moduleId] || RESUME_DIAGRAMS[moduleId] || null;
 }

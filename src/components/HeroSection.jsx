@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, QrCode, BookOpen, Award, Layers, Timer, Search } from 'lucide-react';
+import { ArrowRight, QrCode, BookOpen, Award, Layers, Timer, Search, Crown } from 'lucide-react';
 import { MobileHero } from './MobileWelcome';
 import CyclingWord, { WORDS, useWordClock } from './CyclingWord';
 
@@ -7,7 +7,7 @@ import CyclingWord, { WORDS, useWordClock } from './CyclingWord';
  * Landing hero (eduleb layout): headline, course search and actions on the left; the student in
  * front of a large forest-green circle on the right; a row of four counter cards underneath.
  */
-export default function HeroSection({ onExploreClick, onRegisterClick, onVerifyClick, onSearch, courses = [] }) {
+export default function HeroSection({ onExploreClick, onRegisterClick, onVerifyClick, onSearch, onMembershipClick, courses = [] }) {
   const [query, setQuery] = useState('');
   // one clock for the headline word and the background colour behind it
   const word = useWordClock(WORDS.length);
@@ -15,7 +15,7 @@ export default function HeroSection({ onExploreClick, onRegisterClick, onVerifyC
   const moduleCount = courses.reduce((n, c) => n + (c.modules?.length || 0), 0) || 60;
 
   const features = [
-    { icon: Layers, value: trackCount, title: 'Career tracks', text: 'Python, Java, SQL, PostgreSQL, MongoDB, Web Development, AI & Data Science and Cyber Security.', tone: 'bg-brand-100 text-forest' },
+    { icon: Layers, value: trackCount, title: 'Career tracks', text: 'Python, Java, SQL, PostgreSQL, MongoDB, Web Development, AI & Data Science, Cyber Security, Google Ads, Meta Ads, ChatGPT & AI Tools, Microsoft Excel and Mastering AI Resume.', tone: 'bg-brand-100 text-forest' },
     { icon: BookOpen, value: `${moduleCount}`, title: 'In-depth modules', text: 'Mentor-written lessons, live code practice and a quiz after every module.', tone: 'bg-[#EFE9DC] text-charcoal' },
     { icon: Timer, value: '45 min', title: 'Proctored final', text: 'A proctored final assessment. Pass mark: 70%.', tone: 'bg-[#E3ECE7] text-sage' },
     { icon: Award, value: '100%', title: 'Verified certificates', text: 'Every certificate is unique and QR-verified.', tone: 'bg-forest text-ivory' }
@@ -37,7 +37,7 @@ export default function HeroSection({ onExploreClick, onRegisterClick, onVerifyC
       <div className="absolute inset-0 edu-shape pointer-events-none hidden lg:block" aria-hidden="true" />
 
       {/* below lg the hero is a full-width forest band */}
-      <MobileHero word={word} onRegisterClick={onRegisterClick} onExploreClick={onExploreClick} onVerifyClick={onVerifyClick} />
+      <MobileHero word={word} onMembershipClick={onMembershipClick} onRegisterClick={onRegisterClick} onExploreClick={onExploreClick} onVerifyClick={onVerifyClick} />
       <div className="relative hidden lg:block">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 lg:pt-8">
         <nav className="text-sm text-ivory/60 lg:text-charcoal/60" aria-label="Breadcrumb">Home <span className="mx-1.5 text-ivory/30 lg:text-charcoal/30">/</span> <span className="font-semibold text-ivory lg:text-sage">CodeLekho</span></nav>
@@ -53,7 +53,7 @@ export default function HeroSection({ onExploreClick, onRegisterClick, onVerifyC
             <span className="block">with <span className="text-[#BCD1C6] lg:text-sage">job-ready online courses</span></span>
           </h1>
           <p className="mt-4 lg:mt-5 text-[15.5px] sm:text-[17px] text-ivory/80 lg:text-charcoal/70 leading-relaxed max-w-lg">
-            Mentor-written programs in Python, Java, SQL, PostgreSQL, MongoDB, Web Development, AI and Cyber Security, with deep-dive modules, live code practice,
+            Mentor-written programs in Python, Java, SQL, PostgreSQL, MongoDB, Web Development, AI, Cyber Security, Google Ads, Meta Ads, ChatGPT & AI Tools, Microsoft Excel and Mastering AI Resume, with deep-dive modules, live code practice,
             quizzes after every module, a proctored final and a QR-verified certificate.
           </p>
 
@@ -78,6 +78,11 @@ export default function HeroSection({ onExploreClick, onRegisterClick, onVerifyC
             <button onClick={onExploreClick} className="font-display w-full sm:w-auto justify-center inline-flex items-center rounded-md border border-ivory/40 text-ivory lg:border-forest/25 lg:bg-white lg:text-forest px-7 py-3.5 text-[15.5px] font-semibold hover:bg-white/10 lg:hover:bg-white lg:hover:border-forest transition">
               Explore Courses
             </button>
+            {onMembershipClick && (
+              <button onClick={onMembershipClick} className="font-display w-full sm:w-auto justify-center inline-flex items-center gap-2 rounded-md bg-[#F3E8B2] text-forest px-6 py-3.5 text-[15.5px] font-semibold border border-[#E5C88E] hover:bg-[#EEDC94] transition">
+                <Crown className="w-4 h-4" /> View membership
+              </button>
+            )}
           </div>
 
           <button onClick={onVerifyClick} className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#BCD1C6] lg:text-sage hover:text-white lg:hover:text-forest transition-colors">

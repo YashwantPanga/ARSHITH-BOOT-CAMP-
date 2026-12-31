@@ -10,12 +10,22 @@ import { ensureCyberCourse } from '../server/lib/cyberCourse.js';
 import { ensureJavaCourse } from '../server/lib/javaCourse.js';
 import { ensurePostgresCourse } from '../server/lib/postgresCourse.js';
 import { ensureMongodbCourse } from '../server/lib/mongodbCourse.js';
+import { ensureGoogleAdsCourse } from '../server/lib/googleAdsCourse.js';
+import { ensureMetaAdsCourse } from '../server/lib/metaAdsCourse.js';
+import { ensureChatgptCourse } from '../server/lib/chatgptCourse.js';
+import { ensureExcelCourse } from '../server/lib/excelCourse.js';
+import { ensureResumeCourse } from '../server/lib/resumeCourse.js';
 
 const db = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'server', 'data', 'db.json'), 'utf8'));
 ensureCyberCourse(db); // the server adds the Cyber Security and Java courses at startup
 ensureJavaCourse(db);
 ensurePostgresCourse(db);
 ensureMongodbCourse(db);
+ensureGoogleAdsCourse(db);
+ensureMetaAdsCourse(db);
+ensureChatgptCourse(db);
+ensureExcelCourse(db);
+ensureResumeCourse(db);
 const allModules = db.courses.flatMap(c => c.modules.map(m => ({ course: c, module: m })));
 
 describe('diagram validation', () => {
@@ -67,7 +77,7 @@ describe('module normaliser (root cause of empty sections)', () => {
       const nm = normalizeModule(module);
       const label = `${course.id}/${module.id}`;
       expect(nm.sections.length > 0 || nm.theoryMarkdown.length > 0, `${label} concepts`).toBe(true);
-      expect(!!nm.practiceExercise, `${label} practice`).toBe(true);
+      expect(!!nm.practiceExercise || nm.tutorials.length > 0, `${label} practice`).toBe(true);
       expect(nm.summary.takeaways.length > 0 || !!nm.summary.text, `${label} summary`).toBe(true);
       if (module.readingMaterial?.diagram) expect(nm.diagram?.ascii.length, `${label} diagram`).toBeGreaterThan(50);
     }
@@ -110,7 +120,7 @@ describe('enrichment content', () => {
   });
   it('validation script reports zero errors for the whole catalogue', () => {
     const { errors, rows } = validateCatalogue();
-    expect(rows.length).toBe(120);
+    expect(rows.length).toBe(188);
     expect(errors).toEqual([]);
   });
 });

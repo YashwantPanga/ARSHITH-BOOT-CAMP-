@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Search, Menu, X, LogOut, ChevronDown, ShieldCheck, Info, Mail, Grid3X3, BookOpen, Target, Gift, Megaphone } from 'lucide-react';
+import { Search, Menu, X, LogOut, ChevronDown, ShieldCheck, Info, Mail, Grid3X3, BookOpen, Target, Gift, Megaphone, Crown } from 'lucide-react';
 import { Logo } from './ui';
 import { TrackMark } from './TrackBadge';
 import { paths } from '../router';
@@ -10,6 +10,7 @@ const NAV = [
   { name: 'Home', id: 'home', to: paths.home(), icon: BookOpen },
   { name: 'All courses', id: 'courses', to: paths.courses(), icon: BookOpen },
   { name: 'Interview Prep', id: 'interview', to: paths.interview(), icon: Target },
+  { name: 'Membership', id: 'lifetime', to: paths.lifetime(), icon: Crown },
   { name: 'Refer & Earn', id: 'refer', to: paths.refer(), icon: Gift },
   { name: 'Student Ambassador', id: 'student-ambassador', to: paths.studentAmbassador(), icon: Megaphone },
   { name: 'Categories', id: 'categories', to: paths.categories(), icon: Grid3X3 },
@@ -80,12 +81,12 @@ export default function Header({ route, navigate, studentUser, onLogout, courses
               Explore <ChevronDown className={`w-4 h-4 transition-transform ${explore ? 'rotate-180' : ''}`} />
             </button>
             {explore && (
-              <div className="absolute left-0 top-[calc(100%+10px)] before:absolute before:-top-3 before:inset-x-0 before:h-3 before:content-[''] w-[640px] bg-white rounded-2xl shadow-floating border border-brand-900/10 p-5 grid grid-cols-5 gap-5 animate-scale-in origin-top-left">
-                <div className="col-span-3">
+              <div className="absolute left-0 top-[calc(100%+10px)] before:absolute before:-top-3 before:inset-x-0 before:h-3 before:content-[''] w-[720px] xl:w-[860px] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-floating border border-brand-900/10 p-5 grid grid-cols-7 gap-5 animate-scale-in origin-top-left">
+                <div className="col-span-5">
                   <p className="eyebrow mb-3">Courses</p>
-                  <div className="space-y-1">
+                  <div className="grid grid-cols-2 gap-1">
                     {courses.map(c => (
-                      <button key={c.id} onClick={() => go(paths.course(c.id))} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-cream text-left transition">
+                      <button key={c.id} onClick={() => go(paths.course(c.id))} className="w-full min-w-0 flex items-center gap-3 p-2.5 rounded-xl hover:bg-cream text-left transition">
                         <TrackMark type={c.iconType} className="w-8 h-8 shrink-0" />
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold text-charcoal truncate">{displayTitle(c.title)}</span>
@@ -112,20 +113,20 @@ export default function Header({ route, navigate, studentUser, onLogout, courses
 
           <nav className="hidden xl:flex items-center gap-4 2xl:gap-6 whitespace-nowrap" aria-label="Main">
             {NAV.filter(l => ['home', 'courses', 'interview', 'refer', 'student-ambassador', 'about', 'contact'].includes(l.id)).map(l => (
-              <button key={l.id} onClick={() => go(l.to)} className={`edu-nav relative py-2 transition-colors ${['about', 'contact'].includes(l.id) ? 'hidden 2xl:block ' : ''}${l.id === 'refer' ? 'inline-flex items-center gap-1.5 ' : ''}${isActive(l.id) ? 'text-sage after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:rounded after:bg-leaf' : l.id === 'refer' ? 'text-[#9A7330] hover:text-[#7A5A1E]' : 'text-evergreen hover:text-sage'}`}>
+              <button key={l.id} onClick={() => go(l.to)} className={`edu-nav relative py-2 transition-colors ${['about', 'contact'].includes(l.id) ? 'hidden ' : ''}${l.id === 'refer' ? 'inline-flex items-center gap-1.5 ' : ''}${isActive(l.id) ? 'text-sage after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:rounded after:bg-leaf' : l.id === 'refer' ? 'text-[#9A7330] hover:text-[#7A5A1E]' : 'text-evergreen hover:text-sage'}`}>
                 {l.id === 'refer' && <Gift className="w-4 h-4" />}{l.id === 'courses' ? 'Courses' : l.name}
               </button>
             ))}
           </nav>
 
-          <form onSubmit={submitSearch} className="relative flex-1 hidden md:block max-w-xl xl:max-w-[260px] xl:ml-auto">
-            <Search className="w-5 h-5 text-charcoal/40 absolute left-4 top-1/2 -translate-y-1/2" />
+          <form onSubmit={submitSearch} className="relative flex-1 hidden md:block max-w-xl xl:max-w-[260px] xl:min-w-[118px] xl:ml-auto">
+            <Search className="w-5 h-5 text-charcoal/40 absolute left-4 xl:left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
-              placeholder="Search courses"
+              placeholder="Search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full h-12 pl-12 pr-4 text-[15px] bg-cream border border-brand-900/10 rounded-full outline-none placeholder:text-charcoal/45 focus:bg-white focus:border-sage focus:ring-4 focus:ring-brand-100 transition"
+              className="w-full h-12 pl-12 xl:pl-10 pr-4 xl:pr-2 text-[15px] bg-cream border border-brand-900/10 rounded-full outline-none placeholder:text-charcoal/45 focus:bg-white focus:border-sage focus:ring-4 focus:ring-brand-100 transition"
             />
           </form>
 
@@ -149,7 +150,7 @@ export default function Header({ route, navigate, studentUser, onLogout, courses
           </div>
 
           <div className="flex lg:hidden items-center gap-1 ml-auto">
-            <button onClick={() => openMenu(true)} className="p-2.5 rounded-xl text-brand-900 hover:bg-brand-50" aria-label="Search courses">
+            <button onClick={() => openMenu(true)} className="max-[420px]:hidden p-2.5 rounded-xl text-brand-900 hover:bg-brand-50" aria-label="Search courses">
               <Search className="w-[22px] h-[22px]" />
             </button>
             {studentUser ? (
@@ -159,8 +160,8 @@ export default function Header({ route, navigate, studentUser, onLogout, courses
             ) : (
               <>
                 {/* phones: Log in and Join now right in the header, not hidden in the menu */}
-                <button onClick={() => go(paths.login())} className="h-9 px-2 rounded-lg font-display text-[14px] font-semibold text-evergreen whitespace-nowrap active:bg-brand-50">Log in</button>
-                <button onClick={() => go(paths.register())} className="btn-3d h-9 px-3.5 rounded-lg font-display text-[14px] font-semibold whitespace-nowrap">Join now</button>
+                <button onClick={() => go(paths.login())} className="h-9 px-2 max-[370px]:px-1 rounded-lg font-display text-[14px] font-semibold text-evergreen whitespace-nowrap active:bg-brand-50">Log in</button>
+                <button onClick={() => go(paths.register())} className="btn-3d h-9 px-3.5 max-[370px]:px-2 rounded-lg font-display text-[14px] max-[370px]:text-[13px] font-semibold whitespace-nowrap">Join now</button>
               </>
             )}
           </div>

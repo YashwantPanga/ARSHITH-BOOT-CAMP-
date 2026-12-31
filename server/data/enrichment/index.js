@@ -16,6 +16,11 @@ import { CYBER_ENRICHMENT } from '../courses/cyber-security/build.js';
 import { JAVA_ENRICHMENT } from '../courses/java/build.js';
 import { POSTGRES_ENRICHMENT } from '../courses/postgresql/build.js';
 import { MONGODB_ENRICHMENT } from '../courses/mongodb/build.js';
+import { GOOGLE_ADS_ENRICHMENT } from '../courses/google-ads/build.js';
+import { META_ADS_ENRICHMENT } from '../courses/meta-ads/build.js';
+import { CHATGPT_ENRICHMENT } from '../courses/chatgpt-ai-tools/build.js';
+import { EXCEL_ENRICHMENT } from '../courses/microsoft-excel/build.js';
+import { RESUME_ENRICHMENT } from '../courses/ai-resume/build.js';
 
 // Adds the longer per-box explanations (shown when a learner clicks a diagram box).
 const withExplanations = (mods, explain) => Object.fromEntries(Object.entries(mods).map(([id, e]) => [
@@ -32,7 +37,12 @@ const ENRICHMENT = {
   'cyber-security': CYBER_ENRICHMENT,
   'java-programming': JAVA_ENRICHMENT,
   postgresql: POSTGRES_ENRICHMENT,
-  mongodb: MONGODB_ENRICHMENT
+  mongodb: MONGODB_ENRICHMENT,
+  'google-ads': GOOGLE_ADS_ENRICHMENT,
+  'meta-ads': META_ADS_ENRICHMENT,
+  'chatgpt-ai-tools': CHATGPT_ENRICHMENT,
+  'microsoft-excel': EXCEL_ENRICHMENT,
+  'ai-resume': RESUME_ENRICHMENT
 };
 
 export default ENRICHMENT;

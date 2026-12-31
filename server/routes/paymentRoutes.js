@@ -3,13 +3,15 @@ import { getDb, saveDb, logActivity } from '../db.js';
 import { enrolmentState, enrol, priceFor, collegeGate } from '../lib/enrollment.js';
 import { cashfreeConfigured, cashfreeMode, createOrder, getOrder, successfulPayment, newOrderId, webhookSignatureValid } from '../lib/cashfree.js';
 import { interviewPrice, interviewPaid, grantInterview } from '../lib/interviewAccess.js';
+import { hasLifetime, grantLifetime } from '../lib/lifetimeAccess.js';
+import { LIFETIME_PRICE, LIFETIME_ID } from '../../shared/lifetime.js';
 import { interviewUnlockedByCertificates } from './interviewRoutes.js';
 import { sendMail } from '../lib/mailer.js';
 import { verifyAdminToken } from '../middleware/auth.js';
 import { quote as referralQuote, onOrderPaid as referralOnPaid } from '../lib/referrals.js';
 import * as Campus from '../lib/campus.js';
 
-// Paid unlocks through Cashfree - a course or Interview Prep:
+// Paid unlocks through Cashfree - a course, Interview Prep or Lifetime Access:
 //  1. POST /payments/order   - the server works out the price and creates a Cashfree order
 //  2. Cashfree Checkout runs in the browser (payment_session_id)
 //  3. POST /payments/verify  - the server asks Cashfree for the order; when it is PAID it unlocks
@@ -27,11 +29,12 @@ function fulfil(db, order, paymentId, via) {
   order.paymentId = paymentId ? String(paymentId) : null;
   order.paidAt = new Date().toISOString();
   order.confirmedBy = via;
-  if (order.kind === 'interview') grantInterview(db, order.email, { orderId: order.orderId });
+  if (order.kind === 'lifetime') grantLifetime(db, order.email, { orderId: order.orderId });
+  else if (order.kind === 'interview') grantInterview(db, order.email, { orderId: order.orderId });
   else enrol(db, order.email, order.courseId, { paid: true, by: 'cashfree' });
   referralOnPaid(db, order); // Refer & Earn: pending commission for the referrer, once per order
   Campus.onOrderPaid(db, order); // Campus Rewards: the voucher is used up only now, after payment
-  logActivity({ action: order.kind === 'interview' ? 'Interview Prep payment' : 'Course payment', target: order.email, details: `Paid ₹${order.amount / 100} for ${order.courseTitle} (${order.paymentId || order.orderId})`, ipAddress: '-', device: 'Cashfree' });
+  logActivity({ action: order.kind === 'lifetime' ? 'Lifetime Access payment' : order.kind === 'interview' ? 'Interview Prep payment' : 'Course payment', target: order.email, details: `Paid ₹${order.amount / 100} for ${order.courseTitle} (${order.paymentId || order.orderId})`, ipAddress: '-', device: 'Cashfree' });
   return true;
 }
 
@@ -39,7 +42,7 @@ function sendReceipt(db, order) {
   const learner = db.learners?.[order.email];
   const name = learner?.name || order.email;
   const date = new Date(order.paidAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-  const where = order.kind === 'interview' ? 'Interview Prep is now unlocked for you.' : `${order.courseTitle} is now unlocked in your dashboard.`;
+  const where = order.kind === 'lifetime' ? 'Every course and Interview Prep are now open for you, and so is every course we add later.' : order.kind === 'interview' ? 'Interview Prep is now unlocked for you.' : `${order.courseTitle} is now unlocked in your dashboard.`;
   const rows = [['Item', order.courseTitle], ['Amount', `₹${(order.amount / 100).toFixed(2)}`], ['Payment ID', order.paymentId || '-'], ['Order ID', order.orderId], ['Date', date]];
   sendMail({
     to: order.email,
@@ -58,6 +61,10 @@ const afterPayment = (db, email, order) => ({ success: true, kind: order.kind, c
 
 /** What the learner wants to buy, or an error response: { item } | { status, body }. */
 function itemFor(db, email, body) {
+  if (body.product === 'lifetime') {
+    if (hasLifetime(db, email)) return { status: 409, body: { success: false, code: 'ALREADY_UNLOCKED', message: 'You already have Lifetime Access.', ...enrolmentState(db, email) } };
+    return { item: { kind: 'lifetime', courseId: LIFETIME_ID, title: 'Lifetime Access', price: LIFETIME_PRICE, back: '/lifetime' } };
+  }
   if (body.product === 'interview') {
     if (interviewPaid(db, email) || interviewUnlockedByCertificates(db, email)) return { status: 409, body: { success: false, code: 'ALREADY_UNLOCKED', message: 'Interview Prep is already unlocked for you.' } };
     return { item: { kind: 'interview', courseId: INTERVIEW, title: 'Interview Prep', price: interviewPrice(), back: '/interview' } };
@@ -67,6 +74,7 @@ function itemFor(db, email, body) {
   const state = enrolmentState(db, email);
   if (state.courses[course.id] === 'active') return { status: 409, body: { success: false, code: 'ALREADY_ENROLLED', message: 'This course is already unlocked for you.' } };
   if (state.passedCourseIds.includes(course.id)) return { status: 409, body: { success: false, message: 'You have already passed this course. Your certificate is in your dashboard.' } };
+  if (hasLifetime(db, email)) return { status: 409, body: { success: false, code: 'FREE_COURSE', message: 'This course is included in your Lifetime Access. Enrol without paying.' } };
   const gate = collegeGate(db, email, course.id, { forPayment: true });
   if (gate) return { status: gate.status, body: gate.body };
   const price = priceFor(course.id);
@@ -101,7 +109,7 @@ router.post('/payments/order', async (req, res) => {
   const found = itemFor(db, email, req.body || {});
   if (!found.item) return res.status(found.status).json(found.body);
   const item = found.item;
-  const orderId = newOrderId(item.kind === 'interview' ? 'ip' : 'cl');
+  const orderId = newOrderId({ interview: 'ip', lifetime: 'lt' }[item.kind] || 'cl');
   // the server alone decides the price: a campus voucher if one is given, otherwise any referral discount
   let q;
   let voucher = null;

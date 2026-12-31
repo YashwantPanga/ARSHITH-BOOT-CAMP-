@@ -12,6 +12,11 @@ import { ensureCyberCourse } from './lib/cyberCourse.js';
 import { ensureJavaCourse } from './lib/javaCourse.js';
 import { ensurePostgresCourse } from './lib/postgresCourse.js';
 import { ensureMongodbCourse } from './lib/mongodbCourse.js';
+import { ensureGoogleAdsCourse } from './lib/googleAdsCourse.js';
+import { ensureMetaAdsCourse } from './lib/metaAdsCourse.js';
+import { ensureChatgptCourse } from './lib/chatgptCourse.js';
+import { ensureExcelCourse } from './lib/excelCourse.js';
+import { ensureResumeCourse } from './lib/resumeCourse.js';
 import { javaRunnerStatus } from './lib/javaRunner.js';
 import { ping as pingSupabase } from './lib/supabaseStore.js';
 
@@ -41,6 +46,11 @@ app.listen(PORT, async () => {
   try { const db = getDb(); const done = ensureJavaCourse(db); if (done) { saveDb(db); console.log(`[courses] Java Programming course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
   try { const db = getDb(); const done = ensurePostgresCourse(db); if (done) { saveDb(db); console.log(`[courses] PostgreSQL course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
   try { const db = getDb(); const done = ensureMongodbCourse(db); if (done) { saveDb(db); console.log(`[courses] MongoDB course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
+  try { const db = getDb(); const done = ensureGoogleAdsCourse(db); if (done) { saveDb(db); console.log(`[courses] Google Ads course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
+  try { const db = getDb(); const done = ensureMetaAdsCourse(db); if (done) { saveDb(db); console.log(`[courses] Meta Ads course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
+  try { const db = getDb(); const done = ensureChatgptCourse(db); if (done) { saveDb(db); console.log(`[courses] ChatGPT & AI Tools course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
+  try { const db = getDb(); const done = ensureExcelCourse(db); if (done) { saveDb(db); console.log(`[courses] Microsoft Excel course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
+  try { const db = getDb(); const done = ensureResumeCourse(db); if (done) { saveDb(db); console.log(`[courses] Mastering AI Resume course ${done}`); } } catch (err) { console.error('[courses]', err.message); }
   javaRunnerStatus().then(st => console.log(st.available ? `[java] practice runner ready (Java ${st.version}, ${st.mode === 'sandbox' ? 'sandboxed' : 'direct'})` : `[java] practice runner off: ${st.reason}`)).catch(err => console.error('[java]', err.message));
   console.log(`=================================================`);
   console.log(` CodeLekho Secure Backend API Running     `);

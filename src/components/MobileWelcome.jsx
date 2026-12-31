@@ -1,9 +1,9 @@
 import React from 'react';
-import { Rocket, Shuffle, TrendingUp, Binoculars, ChevronRight } from 'lucide-react';
+import { Rocket, Shuffle, TrendingUp, Binoculars, ChevronRight, Crown } from 'lucide-react';
 import CyclingWord from './CyclingWord';
 
 /** Phones: hero band in the reference style - picture in a curved shape, centred heading, one wide button. */
-export function MobileHero({ word, onRegisterClick, onExploreClick, onVerifyClick }) {
+export function MobileHero({ word, onMembershipClick, onRegisterClick, onExploreClick, onVerifyClick }) {
   return (
     <section className="lg:hidden relative isolate overflow-hidden bg-forest text-ivory px-5 pt-7 pb-9 text-center">
       {/* the forest band glows in the headline word's colour */}
@@ -18,10 +18,11 @@ export function MobileHero({ word, onRegisterClick, onExploreClick, onVerifyClic
       <p className="mt-6 font-display text-[12.5px] font-semibold uppercase tracking-[0.24em] text-[#BCD1C6]">CodeLekho</p>
       <h1 className="mt-2 text-[31px] leading-[1.12] font-bold text-ivory"><CyclingWord className="justify-center" index={word} /><span className="block">with <span className="text-[#BCD1C6]">job-ready online courses</span></span></h1>
       <p className="mt-3 text-[15px] leading-relaxed text-ivory/85">
-        Mentor-written programs in Python, Java, SQL, PostgreSQL, MongoDB, Web Development, AI and Cyber Security, with deep-dive modules, live code practice,
+        Mentor-written programs in Python, Java, SQL, PostgreSQL, MongoDB, Web Development, AI, Cyber Security, Google Ads, Meta Ads, ChatGPT & AI Tools, Microsoft Excel and Mastering AI Resume, with deep-dive modules, live code practice,
         quizzes after every module, a proctored final and a QR-verified certificate.
       </p>
       <button onClick={onRegisterClick} className="font-display mt-6 w-full h-12 rounded-md bg-ivory text-forest text-[16px] font-semibold active:scale-[.99] transition">Start Learning</button>
+      {onMembershipClick && <button onClick={onMembershipClick} className="font-display mt-3 w-full h-12 rounded-md bg-[#F3E8B2] text-forest text-[16px] font-semibold inline-flex items-center justify-center gap-2 active:scale-[.99] transition"><Crown className="w-4 h-4" /> View membership</button>}
       <p className="mt-3 text-[13.5px] text-ivory/80">
         or <button onClick={onExploreClick} className="font-semibold text-ivory underline underline-offset-2">explore all courses</button>
         <span className="mx-1.5 text-ivory/40">·</span>

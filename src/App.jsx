@@ -33,7 +33,13 @@ import LearningPage from './pages/LearningPage';
 import CertificatePage from './pages/CertificatePage';
 import CertificateVerifyPage from './pages/CertificateVerifyPage';
 import StudentDashboard from './pages/StudentDashboard';
+import { LIFETIME_PRICE } from '../shared/lifetime.js';
+
+/** True when the site runs on this computer (localhost), so everything is open for review without an account. */
+const LOCAL_OPEN = import.meta.env.MODE !== 'test' && typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+const OPEN_VIEWER = { name: 'Open access', email: 'open-access@localhost', openAccess: true };
 import CategoriesPage from './pages/CategoriesPage';
+import LifetimePage, { LifetimeBanner } from './pages/LifetimePage';
 import { AboutPage, ContactPage } from './pages/AboutContactPages';
 import { TermsPage, PrivacyPage, RefundPage } from './pages/LegalPages';
 import { VerifyEmailPage, ForgotPasswordPage, ResetPasswordPage, rememberDevMail } from './pages/AccountPages';
@@ -126,7 +132,11 @@ function AppShell() {
 
   /* ---------------- Learner session ---------------- */
   const [studentUser, setStudentUser] = useState(() => readStudent());
-  const [adminUser, setAdminUser] = useState(null);
+  const [adminSession, setAdminUser] = useState(null);
+  // Open access on this computer: when the site is opened at localhost, every course and Interview Prep
+  // can be read without signing in or paying (like the admin's reading view). The live site is not affected.
+  const localOpen = LOCAL_OPEN && !studentUser;
+  const adminUser = adminSession || (localOpen ? OPEN_VIEWER : null);
   const userId = userIdOf(studentUser);
   // a learner can hold several courses; enrolledCourseId is the most recent one
   const enrolledIds = useMemo(() => studentUser?.enrolledCourseIds || [], [studentUser]);
@@ -229,7 +239,7 @@ function AppShell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, enrolledKey, refreshProgress]);
 
-  const decoratedCourses = useMemo(() => courses.map(c => (collegeFree ? { ...c, price: 0, collegeFree: true } : c)).map(c => {
+  const decoratedCourses = useMemo(() => courses.map(c => (enrollState?.lifetime ? { ...c, price: 0 } : collegeFree ? { ...c, price: 0, collegeFree: true } : c)).map(c => {
     const p = progressByCourse[c.id];
     const passed = new Set(p?.passedModuleIds || []);
     const modules = (c.modules || []).map(m => ({ ...m, completed: passed.has(m.id), quizScore: p?.moduleScores?.[m.id] }));
@@ -240,7 +250,7 @@ function AppShell() {
       progress: Math.round((passed.size / total) * 100),
       learnerProgress: p || null
     };
-  }), [courses, progressByCourse, collegeFree]);
+  }), [courses, progressByCourse, collegeFree, enrollState?.lifetime]);
 
   const findCourse = (id) => decoratedCourses.find(c => c.id === id || c.slug === id) || null;
 
@@ -275,7 +285,7 @@ function AppShell() {
       setEnrollTarget(course || { id: courseId, title: courseId });
       return;
     }
-    const price = Number(course?.price) || 0;
+    const price = enrollState?.lifetime ? 0 : Number(course?.price) || 0;
     if (retake && !price) {
       restartCourse(courseId);
       return;
@@ -320,6 +330,11 @@ function AppShell() {
           return;
         }
         setEnrollState(res);
+        if (res.kind === 'lifetime') {
+          toast('Payment received – every course is now open for you.', 'success', 5000);
+          navigate(clean, { replace: true });
+          return;
+        }
         saveUser({ ...studentUser, enrolledCourseIds: res.courseIds || enrolledIds });
         toast('Payment received – a receipt is on its way to your email.', 'success', 5000);
         navigate(res.courseId ? paths.learn(res.courseId) : clean, { replace: true });
@@ -330,6 +345,21 @@ function AppShell() {
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cfOrder, studentUser?.email]);
+
+  const [buyLifetime, setBuyLifetime] = useState(false);
+  const requestLifetime = () => {
+    if (!studentUser) {
+      toast('Please sign in or create an account first.', 'info');
+      navigate(paths.login(paths.lifetime()));
+      return;
+    }
+    setBuyLifetime(true);
+  };
+  const onLifetimePaid = (res) => {
+    setEnrollState(res);
+    setBuyLifetime(false);
+    toast('You have Lifetime Access – every course is open for you.', 'success', 5000);
+  };
 
   // Cashfree confirmed the payment and the server unlocked the course
   const onCoursePaid = (res) => {
@@ -439,7 +469,7 @@ function AppShell() {
   useEffect(() => {
     const course = route.params?.courseId ? courses.find(c => c.id === route.params.courseId) : null;
     const names = {
-      courses: 'Courses', categories: 'Categories', about: 'About', contact: 'Contact', terms: 'Terms of Use',
+      courses: 'Courses', categories: 'Categories', lifetime: 'Lifetime Membership', about: 'About', contact: 'Contact', terms: 'Terms of Use',
       privacy: 'Privacy Policy', refunds: 'Refund Policy', refer: 'Refer & Earn', 'student-ambassador': 'Student Ambassador', 'ref-landing': 'You’re invited',
       dashboard: adminUser && !studentUser ? 'Admin' : 'My dashboard', certificate: 'Certificate', interview: 'Interview Prep',
       verify: 'Verify a certificate', login: 'Log in', register: 'Sign up', 'verify-email': 'Verify your email',
@@ -451,7 +481,7 @@ function AppShell() {
   // Login, register and the account screens open as a modal card over the page the visitor was on
   // (that page stays visible, faded, behind it). Opening one directly shows the home page behind.
   const AUTH_ROUTES = ['login', 'register', 'verify-email', 'forgot-password', 'reset-password'];
-  const BACKDROP_ROUTES = ['home', 'courses', 'course-details', 'categories', 'about', 'contact', 'verify', 'terms', 'privacy', 'refunds', 'refer'];
+  const BACKDROP_ROUTES = ['home', 'courses', 'course-details', 'categories', 'lifetime', 'about', 'contact', 'verify', 'terms', 'privacy', 'refunds', 'refer'];
   const isAuthModal = AUTH_ROUTES.includes(route.name);
   if (!isAuthModal && BACKDROP_ROUTES.includes(route.name)) {
     lastPageRef.current = { route, path: window.location.pathname + window.location.search };
@@ -480,7 +510,7 @@ function AppShell() {
     case 'home':
       page = (
         <div className="landing-type">
-          <HeroSection onExploreClick={() => goCourses()} onSearch={(q) => goCourses(q ? { q } : undefined)} onVerifyClick={() => navigate(paths.verify())} onRegisterClick={() => navigate(studentUser ? paths.dashboard() : paths.register())} courses={courses} />
+          <HeroSection onExploreClick={() => goCourses()} onSearch={(q) => goCourses(q ? { q } : undefined)} onVerifyClick={() => navigate(paths.verify())} onRegisterClick={() => navigate(studentUser ? paths.dashboard() : paths.register())} onMembershipClick={() => navigate(paths.lifetime())} courses={courses} />
           <PopularCourses
             courses={decoratedCourses}
             enrolledCourseId={enrolledCourseId}
@@ -489,6 +519,7 @@ function AppShell() {
             onEnrollCourse={requestEnroll}
             onViewAllCourses={() => goCourses()}
           />
+          {courses.length > 0 && !enrollState?.lifetime && <div className="bg-ivory pb-12 sm:pb-16"><div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><LifetimeBanner count={courses.length} onOpen={() => navigate(paths.lifetime())} /></div></div>}
           <WhatBringsYou onCourses={() => goCourses()} onCategories={() => navigate(paths.categories())} />
           <WhyLearnWithUs />
           <CtaSection onExploreClick={() => goCourses()} />
@@ -505,8 +536,10 @@ function AppShell() {
           onSelectCourse={(id) => navigate(paths.course(id))}
           onEnrollCourse={requestEnroll}
           initialSearch={route.query.q || ''}
+          initialFocus={route.query.focus === 'search'}
           initialCategory={route.query.category || 'All Categories'}
           onHome={() => navigate(paths.home())}
+          onLifetime={enrollState?.lifetime ? undefined : () => navigate(paths.lifetime())}
         />
       );
       break;
@@ -571,7 +604,7 @@ function AppShell() {
       break;
     }
     case 'dashboard':
-      if (!studentUser && adminUser) {
+      if (!studentUser && adminSession) {
         page = (
           <Suspense fallback={loading}>
             <AdminDashboard embedded initialSection={route.query.section} profile={adminUser} onLogout={handleStaffLogout} onCourseDataChanged={fetchCourses} />
@@ -622,6 +655,9 @@ function AppShell() {
       break;
     case 'verify':
       page = <CertificateVerifyPage certId={route.params.certId} onSearch={(id) => navigate(paths.verify(id), { replace: true })} onHome={() => navigate('/')} />;
+      break;
+    case 'lifetime':
+      page = !coursesLoaded ? loading : <LifetimePage courses={courses} owned={!!studentUser && !!enrollState?.lifetime} onBuy={requestLifetime} onBrowse={() => goCourses()} onSelectCourse={(id) => navigate(paths.course(id))} onHome={() => navigate(paths.home())} />;
       break;
     case 'categories':
       page = <CategoriesPage courses={courses} onCategorySelect={(cat) => goCourses({ category: categorySlug(cat) })} onHome={() => navigate(paths.home())} />;
@@ -720,8 +756,8 @@ function AppShell() {
         <Header
           route={route}
           navigate={navigate}
-          studentUser={studentUser || (adminUser && { name: adminUser.name, email: adminUser.email })}
-          onLogout={adminUser && !studentUser ? handleStaffLogout : handleLogout}
+          studentUser={studentUser || (adminSession && { name: adminSession.name, email: adminSession.email })}
+          onLogout={adminSession && !studentUser ? handleStaffLogout : handleLogout}
           courses={courses}
         />
       )}
@@ -767,6 +803,15 @@ function AppShell() {
         onConfirm={confirmEnroll}
         onCancel={() => !enrolling && setEnrollTarget(null)}
       />
+      {buyLifetime && (
+        <PaymentNotice
+          product="lifetime"
+          price={LIFETIME_PRICE}
+          paymentsEnabled={enrollState ? !!enrollState.paymentsEnabled : undefined}
+          onPaid={onLifetimePaid}
+          onClose={() => setBuyLifetime(false)}
+        />
+      )}
       {paymentFor && (
         <PaymentNotice
           course={paymentFor.course}

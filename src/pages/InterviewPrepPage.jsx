@@ -409,7 +409,7 @@ function SetPage({ set, progress, plans, savePlan, signedIn, navigate, studentUs
                       <div key={i.id} className="flex items-center gap-3 px-5 py-3 border-b border-brand-900/[.08] last:border-b-0 hover:bg-brand-50/50 transition">
                         {isDone ? <CheckCircle2 className="w-5 h-5 text-mint-400 shrink-0" /> : <Circle className="w-5 h-5 text-charcoal/20 shrink-0" />}
                         <button onClick={() => navigate(paths.interview(set.id, i.id))} className="flex-1 min-w-0 text-left">
-                          <span className="block text-[15px] text-charcoal truncate hover:text-forest">{i.n}. {i.title}</span>
+                          <span className="block text-[15px] text-charcoal truncate hover:text-forest">{i.no}. {i.title}</span>
                           {showTags && <span className="block text-[12px] text-charcoal/45 mt-0.5">{i.topic}{i.fn ? ` · ${i.fn}` : ''}</span>}
                         </button>
                         <button onClick={() => navigate(`${paths.interview(set.id, i.id)}?tab=solution`)} className="hidden sm:inline-flex items-center gap-1 text-[12.5px] text-charcoal/55 hover:text-forest shrink-0">
@@ -668,7 +668,7 @@ function Workspace({ set, item, progress, plans, mark, signedIn, navigate, toast
     <div className="bg-ivory min-h-screen pb-[92px] lg:pb-0">
       <TopBar set={set} item={item} navigate={navigate} solved={solved} />
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
-        <QuestionHeader n={item.n} eyebrow="Problem" difficulty={item.difficulty} tags={[item.topic]} title={item.title}
+        <QuestionHeader n={item.no} eyebrow="Problem" difficulty={item.difficulty} tags={[item.topic]} title={item.title}
           right={<LangSwitch langs={[lang]} active={lang} />} />
         <Tabs className="mt-5 lg:hidden" active={view} onChange={showView}
           tabs={[['problem', 'Problem'], ['solution', 'Solution'], ['code', 'Code'], ['explanation', 'Explanation']]} />
@@ -912,7 +912,7 @@ function ConceptCard({ set, item, progress, mark, signedIn, navigate, toast, sta
     <div className={`bg-ivory min-h-screen ${open ? 'pb-[92px] lg:pb-0' : ''}`}>
       <TopBar set={set} item={item} navigate={navigate} solved={known} />
       <div className={`${lang ? 'max-w-[1300px]' : 'max-w-3xl'} mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-10`}>
-        <QuestionHeader n={item.n} difficulty={item.difficulty} tags={[item.topic]} title={item.title}
+        <QuestionHeader n={item.no} difficulty={item.difficulty} tags={[item.topic]} title={item.title}
           right={lang ? <LangSwitch langs={[lang]} active={lang} /> : null} />
 
         {!open ? (

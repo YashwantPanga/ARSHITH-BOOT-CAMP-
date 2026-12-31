@@ -90,6 +90,7 @@ export const api = {
   getEnrollment: (userId) => request(`/enrollment?userId=${encodeURIComponent(userId || '')}`),
   enroll: (userId, courseId) => request('/enrollment', { method: 'POST', body: JSON.stringify({ userId, courseId }) }),
   createPaymentOrder: (courseId, voucherCode) => request('/payments/order', { method: 'POST', body: JSON.stringify({ courseId, ...(voucherCode ? { voucherCode } : {}) }) }),
+  createLifetimeOrder: () => request('/payments/order', { method: 'POST', body: JSON.stringify({ product: 'lifetime' }) }),
   createInterviewOrder: (voucherCode) => request('/payments/order', { method: 'POST', body: JSON.stringify({ product: 'interview', ...(voucherCode ? { voucherCode } : {}) }) }),
   verifyPayment: (orderId) => request('/payments/verify', { method: 'POST', body: JSON.stringify({ orderId }) }),
   getPaymentQuote: ({ courseId, product, voucher } = {}) => request(`/payments/quote?${new URLSearchParams({ ...(product ? { product } : { courseId }), ...(voucher ? { voucher } : {}) })}`),

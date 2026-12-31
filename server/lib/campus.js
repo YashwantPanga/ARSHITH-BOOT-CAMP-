@@ -194,7 +194,7 @@ export function sweep(db, now = Date.now()) {
 }
 
 function priceWith(c, item, originalPaise) {
-  if (!c.eligibleKinds.includes(item.kind)) return { ok: false, reason: 'NOT_ELIGIBLE', message: item.kind === 'interview' ? 'This voucher is for courses only.' : 'This voucher is for Interview Prep only.' };
+  if (!c.eligibleKinds.includes(item.kind)) return { ok: false, reason: 'NOT_ELIGIBLE', message: item.kind === 'lifetime' ? 'Vouchers cannot be used for Lifetime Access.' : item.kind === 'interview' ? 'This voucher is for courses only.' : 'This voucher is for Interview Prep only.' };
   if (item.kind === 'course' && c.eligibleCourseIds !== 'all' && !c.eligibleCourseIds.includes(item.courseId)) return { ok: false, reason: 'NOT_ELIGIBLE', message: 'This voucher does not cover this course.' };
   if (originalPaise < c.minPurchasePaise) return { ok: false, reason: 'MIN_PURCHASE', message: `This voucher needs a purchase of at least ₹${(c.minPurchasePaise / 100).toLocaleString('en-IN')}.` };
   let discountPaise = Math.floor((originalPaise * c.discountPct) / 100);

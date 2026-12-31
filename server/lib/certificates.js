@@ -11,7 +11,12 @@ const COURSE_CODES = {
   'cyber-security': 'CS',
   'java-programming': 'JV',
   postgresql: 'PG',
-  mongodb: 'MDB'
+  mongodb: 'MDB',
+  'google-ads': 'GA',
+  'meta-ads': 'MA',
+  'chatgpt-ai-tools': 'GPT',
+  'microsoft-excel': 'XL',
+  'ai-resume': 'CV'
 };
 
 function courseCode(course) {

@@ -1,23 +1,28 @@
 // Course enrolment rules.
 //  - A learner can hold several courses at once.
-//  - Every course is paid: coursePrice(courseId) (₹299; AI & Data Science ₹399), unlocked by a Cashfree payment
+//  - Courses are paid, except FREE_COURSES: coursePrice(courseId) (₹299; AI & Data Science ₹399), unlocked by a Cashfree payment
 //    (routes/paymentRoutes.js) or the admin.
+//  - Lifetime Access (lib/lifetimeAccess.js) opens every course, and restarts a failed one, without paying.
 //  - PAID_COURSES=off in .env makes every course free.
 //  - Failing a course's final twice closes it. Buying it again (or restarting, when courses are free) gives
 //    two fresh final attempts (attemptOffset) and restarts its module quizzes (progressFrom).
 import { finalAttemptsTotal, MAX_FINAL_ATTEMPTS, getPassedFinalAttempt } from '../routes/quizRoutes.js';
 import { enrolmentRecord, enrolledCourseIds } from './enrolledCourses.js';
+import { hasLifetime } from './lifetimeAccess.js';
 import { cashfreeConfigured } from './cashfree.js';
 import { collegeAccess, finishFirstMessage, mustPayMessage } from './collegePlan.js';
 
 export const DEFAULT_COURSE_PRICE = 299;
 export const COURSE_PRICES = { 'data-science-ai': 399 };
+/** Courses without a price: anyone signed in can enrol, no payment. Put a course id here to make it free. */
+export const FREE_COURSES = new Set([]);
 /** The course highlighted as the best seller on the site. */
 export const BEST_SELLER_COURSE = 'data-science-ai';
 /** The newest courses: shown with their own "New" tag. */
-export const NEW_COURSES = new Set(['mongodb', 'postgresql', 'cyber-security']);
+export const NEW_COURSES = new Set(['ai-resume', 'microsoft-excel', 'chatgpt-ai-tools', 'meta-ads', 'google-ads', 'mongodb', 'postgresql', 'cyber-security']);
 /** Rupees for a course. COURSE_PRICE in .env overrides every price (e.g. COURSE_PRICE=1 to try a real payment). */
 export function coursePrice(courseId) {
+  if (FREE_COURSES.has(courseId)) return 0;
   const v = Number(process.env.COURSE_PRICE);
   if (Number.isInteger(v) && v >= 1) return v;
   return COURSE_PRICES[courseId] ?? DEFAULT_COURSE_PRICE;
@@ -53,6 +58,7 @@ export function enrolmentState(db, email) {
     canEnrollNew: true,
     paymentsEnabled: paidCourses() && cashfreeConfigured(),
     free: !paidCourses(),
+    lifetime: hasLifetime(db, email),         // every course is open without paying
     passedCourseIds: ids.filter(id => courses[id] === 'passed'),
     college: collegeState(db, email),
     history: history.map(h => ({ courseId: h.courseId, outcome: h.outcome, enrolledAt: h.enrolledAt, closedAt: h.closedAt, paid: !!h.paid }))
@@ -61,6 +67,7 @@ export function enrolmentState(db, email) {
 
 /** College plan state for the site (null when the learner is not on an active college plan). */
 export function collegeState(db, email) {
+  if (hasLifetime(db, email)) return null; // Lifetime Access opens every course, so the college rules do not apply
   return collegeAccess(db, email, { courseStatus, paid: paidCourses() });
 }
 
@@ -70,6 +77,7 @@ export function collegeState(db, email) {
  * `forPayment` is true when the learner is about to pay for it.
  */
 export function collegeGate(db, email, courseId, { forPayment = false } = {}) {
+  if (FREE_COURSES.has(courseId)) return null; // free for everyone, outside the college plan
   const ca = collegeState(db, email);
   if (!ca) return null;
   const title = (id) => (db.courses || []).find(c => c.id === id)?.title;

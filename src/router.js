@@ -11,6 +11,7 @@ export function parseLocation(loc = window.location) {
   switch (head) {
     case 'courses': return { name: 'courses', params: {}, query };
     case 'categories': return { name: 'categories', params: {}, query };
+    case 'lifetime': return { name: 'lifetime', params: {}, query };
     case 'about': return { name: 'about', params: {}, query };
     case 'contact': return { name: 'contact', params: {}, query };
     case 'terms': return { name: 'terms', params: {}, query };
@@ -41,6 +42,7 @@ export const paths = {
   home: () => '/',
   courses: (q) => (q ? `/courses?${new URLSearchParams(q)}` : '/courses'),
   categories: () => '/categories',
+  lifetime: () => '/lifetime',
   about: () => '/about',
   contact: () => '/contact',
   terms: () => '/terms',

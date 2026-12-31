@@ -6,12 +6,13 @@ import { payWithCashfree, preloadCashfree } from '../utils/cashfree';
 import { rupees } from '../utils/referral';
 
 /**
- * Shown when something needs payment: a course (or a failed course again) or Interview Prep (product="interview"). With online payment on (Cashfree keys set on the
+ * Shown when something needs payment: a course (or a failed course again), Interview Prep (product="interview") or Lifetime Access (product="lifetime"). With online payment on (Cashfree keys set on the
  * server) the learner pays here and it unlocks straight away - onPaid(serverState) is called once the
  * server has confirmed the payment with Cashfree. Otherwise the learner contacts the team.
  */
 export default function PaymentNotice({ course, price = 299, retake = false, product = 'course', paymentsEnabled, onPaid, onClose }) {
   const interview = product === 'interview';
+  const lifetime = product === 'lifetime';
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState('');
@@ -29,7 +30,7 @@ export default function PaymentNotice({ course, price = 299, retake = false, pro
   // the server's price for this learner (a referral discount is applied there, never trusted from here)
   const [quote, setQuote] = useState(null);
   const [celebrate, setCelebrate] = useState(false);   // the offer was just applied here
-  const fetchQuote = (voucher) => api.getPaymentQuote({ ...(interview ? { product: 'interview' } : { courseId: course?.id }), ...(voucher ? { voucher } : {}) });
+  const fetchQuote = (voucher) => api.getPaymentQuote({ ...(product !== 'course' ? { product } : { courseId: course?.id }), ...(voucher ? { voucher } : {}) });
   // Campus Rewards: a college voucher code applied here is sent with the order; the server prices it again
   const [voucherCode, setVoucherCode] = useState('');
   useEffect(() => {
@@ -37,7 +38,7 @@ export default function PaymentNotice({ course, price = 299, retake = false, pro
     fetchQuote().then(q => { if (live) setQuote(q); }).catch(() => {});
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [interview, course?.id]);
+  }, [product, course?.id]);
   const applyVoucher = async (code) => {
     const q = await fetchQuote(code);
     setVoucherCode(code);
@@ -51,7 +52,7 @@ export default function PaymentNotice({ course, price = 299, retake = false, pro
   };
   const discounted = quote && quote.discountPaise > 0;
   const money = (paise) => rupees(paise, paise % 100 ? 2 : 0);
-  const priceLabel = discounted ? money(quote.finalPaise) : `₹${price}`;
+  const priceLabel = discounted ? money(quote.finalPaise) : `₹${Number(price).toLocaleString('en-IN')}`;
   // with a discount: the original price struck through, then the new price
   const was = discounted ? money(quote.originalPaise) : null;
   const priceShown = discounted
@@ -63,7 +64,7 @@ export default function PaymentNotice({ course, price = 299, retake = false, pro
     setError('');
     try {
       const state = await payWithCashfree(
-        () => (interview ? api.createInterviewOrder(voucherCode) : api.createPaymentOrder(course.id, voucherCode)),
+        () => (lifetime ? api.createLifetimeOrder() : interview ? api.createInterviewOrder(voucherCode) : api.createPaymentOrder(course.id, voucherCode)),
         { onConfirming: () => setConfirming(true) }
       );
       if (state) { onPaid?.(state); return; }
@@ -76,8 +77,8 @@ export default function PaymentNotice({ course, price = 299, retake = false, pro
     setConfirming(false);
   };
 
-  const itemTitle = interview ? 'Interview Prep' : displayTitle(course?.title || 'this course');
-  const subject = encodeURIComponent(`${interview ? 'Unlock Interview Prep' : `Enroll in ${course?.title || 'a course'}`} (₹${price})`);
+  const itemTitle = lifetime ? 'Lifetime Access' : interview ? 'Interview Prep' : displayTitle(course?.title || 'this course');
+  const subject = encodeURIComponent(`${lifetime ? 'Lifetime Access' : interview ? 'Unlock Interview Prep' : `Enroll in ${course?.title || 'a course'}`} (₹${price})`);
   const contact = (
     <div className="mt-3 grid gap-1.5">
       <a href={`mailto:codelekho@arshithgroup.com?subject=${subject}`} className="inline-flex items-center gap-2 text-forest font-semibold hover:underline"><Mail className="w-4 h-4" /> codelekho@arshithgroup.com</a>
@@ -92,19 +93,27 @@ export default function PaymentNotice({ course, price = 299, retake = false, pro
         <span className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-brand-100 text-forest flex items-center justify-center"><IndianRupee className="w-5 h-5 sm:w-7 sm:h-7" /></span>
         <h2 id="pay-title" className="mt-3 sm:mt-4 pr-8 text-[19px] sm:text-[23px] font-bold text-evergreen leading-tight">{online ? <>Unlock {itemTitle}{retake ? ' again' : ''} for {priceShown}</> : <>{itemTitle} costs {priceShown}</>}</h2>
         <p className="mt-1.5 sm:mt-2 text-[13px] sm:text-[14.5px] text-charcoal/70 leading-relaxed">
-          {interview
+          {lifetime
+            ? <>One payment opens every course and Interview Prep, and every course we add later.</>
+            : interview
             ? <>A one-time payment unlocks every Interview Prep set for good. It is free for students who complete any 3 courses and earn their certificates.</>
             : retake
             ? <>You used both final assessment attempts without passing, so this course is locked. Buy it again for ₹{price} to study it once more with two fresh attempts.</>
             : <>One-time payment for the full course and certificate.<span className="hidden sm:inline"> You get two attempts at the final assessment; if you fail both, you can buy the course again.</span></>}
         </p>
-        {quote && (
+        {quote && !lifetime && (
           <PriceBox quote={quote} celebrate={celebrate} money={money} fetchQuote={fetchQuote} disabled={busy} onApplied={(q) => { setQuote(q); setCelebrate(true); }} onVoucher={applyVoucher} onRemoveVoucher={removeVoucher} />
         )}
         {online ? (
           <>
             <ul className="mt-3 sm:mt-4 rounded-xl bg-white border border-sage/25 px-3.5 py-3 sm:p-4 text-[13px] sm:text-[14px] text-charcoal/75 space-y-1 sm:space-y-1.5">
-              {interview ? (
+              {lifetime ? (
+                <>
+                  <li>✓ All courses, quizzes, projects and final assessments</li>
+                  <li>✓ Every new course at no extra cost</li>
+                  <li>✓ Interview Prep included</li>
+                </>
+              ) : interview ? (
                 <>
                   <li>✓ 350+ coding problems and interview questions</li>
                   <li>✓ Daily plans, multiple approaches and solutions</li>

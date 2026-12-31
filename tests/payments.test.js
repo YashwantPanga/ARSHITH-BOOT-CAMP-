@@ -155,6 +155,9 @@ describe('prices', () => {
     expect(coursePrice('python-programming')).toBe(299);
     expect(coursePrice('data-science-ai')).toBe(399);
     expect(coursePrice('cyber-security')).toBe(299);
+    expect(coursePrice('google-ads')).toBe(299);
+    expect(coursePrice('meta-ads')).toBe(299);
+    expect(coursePrice('chatgpt-ai-tools')).toBe(299);
     expect(interviewPrice()).toBe(599);
   });
 });

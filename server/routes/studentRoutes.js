@@ -1,5 +1,6 @@
 import express from 'express';
 import { enrolledCourseIds } from '../lib/enrolledCourses.js';
+import { hasLifetime } from '../lib/lifetimeAccess.js';
 import { enrolmentState, enrol, priceFor, collegeGate } from '../lib/enrollment.js';
 import { getDb, saveDb, logActivity } from '../db.js';
 import { inCurrentRun } from './quizRoutes.js';
@@ -314,6 +315,7 @@ router.delete('/admin/students/:id', verifyAdminToken, (req, res) => {
 
   if (db.learners) delete db.learners[email];
   if (db.learnerEnrollments) delete db.learnerEnrollments[email];
+  if (db.lifetimeAccess) delete db.lifetimeAccess[email];
   if (db.practiceProgress) delete db.practiceProgress[email];
   db.students = (db.students || []).filter(s => !mine(s.email));
   db.quizAttempts = (db.quizAttempts || []).filter(a => !mine(a.userId));
@@ -378,6 +380,11 @@ router.post('/enrollment', (req, res) => {
   if (state.courses[courseId] === 'active') return res.json({ success: true, ...state });
   if (state.passedCourseIds.includes(courseId)) {
     return res.status(409).json({ success: false, message: 'You have already passed this course. Your certificate is in your dashboard.' });
+  }
+  if (hasLifetime(db, userId)) {
+    enrol(db, userId, courseId, { paid: true, by: 'lifetime' });
+    saveDb(db);
+    return res.json({ success: true, ...enrolmentState(db, userId) });
   }
   // College plan: one course at a time, free while the learner keeps passing
   const gate = collegeGate(db, userId, courseId);

@@ -38,6 +38,21 @@ export const COURSE_GALLERY = {
     { src: U('photo-1551288049-bebda4e38f71'), alt: 'Analytics dashboard with charts on a laptop screen', caption: 'Advanced SQL, window functions and reports that answer real questions' },
     { src: U('photo-1558494949-ef010cbdcc31'), alt: 'Network cables plugged into a server switch', caption: 'Tuning, security, backups and high availability for production' }
   ],
+  'ai-resume': [
+    { src: U('photo-1460925895917-afdab827c52f'), alt: 'Laptop on a work desk', caption: 'From a first draft to an interview-ready resume' }
+  ],
+  'microsoft-excel': [
+    { src: U('photo-1460925895917-afdab827c52f'), alt: 'Charts and figures on a laptop screen', caption: 'From a first workbook to complete dashboards' }
+  ],
+  'chatgpt-ai-tools': [
+    { src: U('photo-1522202176988-66273c2fd55f'), alt: 'Students working together on a laptop', caption: 'Learn prompting and everyday AI tools step by step' }
+  ],
+  'meta-ads': [
+    { src: U('photo-1551288049-bebda4e38f71'), alt: 'Analytics dashboard with charts on a laptop screen', caption: 'From your first campaign to clear ROAS reports' }
+  ],
+  'google-ads': [
+    { src: U('photo-1460925895917-afdab827c52f'), alt: 'Laptop displaying business charts and metrics', caption: 'Plan, launch and measure campaigns step by step' }
+  ],
   mongodb: [
     { src: U('photo-1526374965328-7f61d4dc18c5'), alt: 'Green program code on a dark screen', caption: 'Documents, queries and a live MongoDB shell in every lesson' },
     { src: U('photo-1460925895917-afdab827c52f'), alt: 'Analytics dashboard with charts on a laptop screen', caption: 'Aggregation pipelines and reports that answer business questions' },

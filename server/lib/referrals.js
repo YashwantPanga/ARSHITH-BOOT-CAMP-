@@ -250,6 +250,7 @@ export function activeAttribution(db, email, now = Date.now()) {
 
 export function itemEligible(db, item) {
   const s = settings(db);
+  if (item.kind === 'lifetime') return false; // Lifetime Access has one fixed price
   if (item.kind === 'interview') return s.interviewEligible;
   return s.eligibleCourseIds === 'all' || (s.eligibleCourseIds || []).includes(item.courseId);
 }

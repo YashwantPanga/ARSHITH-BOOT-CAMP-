@@ -9,8 +9,19 @@ export const CATEGORIES = [
   'Cyber Security',
   'Java',
   'PostgreSQL',
-  'MongoDB'
+  'MongoDB',
+  'Digital Marketing',
+  'Microsoft Excel'
 ];
+/** Courses shown as Freelancing courses; every other course is a Technical course. */
+export const FREELANCE_COURSES = new Set(['google-ads', 'meta-ads', 'chatgpt-ai-tools', 'microsoft-excel', 'ai-resume']);
+export const courseGroup = (course) => (FREELANCE_COURSES.has(course?.id) ? 'Freelancing' : 'Technical');
+export const COURSE_GROUPS = [
+  { id: 'All', label: 'All courses', text: 'Every course' },
+  { id: 'Technical', label: 'Technical courses', text: 'Programming, databases, web, AI and cyber security' },
+  { id: 'Freelancing', label: 'Freelancing courses', text: 'Digital marketing, AI tools, Excel and career skills' }
+];
+
 export const categoryLabel = (c) => (c === 'All Categories' ? 'All courses' : c);
 
 // older records used other names for the same categories
@@ -46,7 +57,9 @@ export const TRACKS = {
   shield: { label: 'Cyber Security', short: 'CS', mark: 'cs' },
   java: { label: 'Java', short: 'Jv', mark: 'jv' },
   postgres: { label: 'PostgreSQL', short: 'Pg', mark: 'pg' },
-  mongodb: { label: 'MongoDB', short: 'Mdb', mark: 'mdb' }
+  mongodb: { label: 'MongoDB', short: 'Mdb', mark: 'mdb' },
+  marketing: { label: 'Digital Marketing', short: 'Ads', mark: 'mk' },
+  excel: { label: 'Microsoft Excel', short: 'Xl', mark: 'xl' }
 };
 
 /** Rough learning hours per course, shown on cards (falls back to the course.duration string). */

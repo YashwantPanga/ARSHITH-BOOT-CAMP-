@@ -13,7 +13,7 @@ import CourseCarousel from './CourseCarousel';
 export default function PopularCourses({ courses, enrolledCourseId, offer, onSelectCourse, onEnrollCourse, onViewAllCourses }) {
   const [track, setTrack] = useState('all');
   const tracks = useMemo(() => [...new Set(courses.map(c => c.iconType).filter(Boolean))], [courses]);
-  const list = (track === 'all' ? courses : courses.filter(c => c.iconType === track)).slice(0, 8);
+  const list = (track === 'all' ? courses : courses.filter(c => c.iconType === track)).slice(0, 16);
 
   return (
     <section className="py-12 sm:py-20 bg-ivory">

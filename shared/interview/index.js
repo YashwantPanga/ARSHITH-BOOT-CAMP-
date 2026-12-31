@@ -56,5 +56,12 @@ export const INTERVIEW_SETS = [
   }
 ];
 
+// The list page shows the questions grouped by topic, so each set is kept in that order and numbered
+// 1, 2, 3 ... in it (`no`). `n` stays the question's own id number (used for its extras above).
+for (const s of INTERVIEW_SETS) {
+  const topics = [...new Set(s.items.map(i => i.topic))];
+  s.items = topics.flatMap(t => s.items.filter(i => i.topic === t)).map((i, k) => ({ ...i, no: k + 1 }));
+}
+
 export const findInterviewSet = (id) => INTERVIEW_SETS.find(s => s.id === id) || null;
 export const findInterviewItem = (setId, itemId) => findInterviewSet(setId)?.items.find(i => i.id === itemId) || null;
